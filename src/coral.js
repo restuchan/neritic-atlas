@@ -13,9 +13,9 @@ export function makeCoral(kind) {
   const vertex = (p,n,c) => data.push(...p,...n,...c);
   const tri = (a,b,c) => { vertex(...a); vertex(...b); vertex(...c); };
   const palette = [
-    [[.56,.25,.10],[.98,.62,.32],[1,.83,.58]],
-    [[.47,.22,.13],[.91,.48,.25],[1,.75,.45]],
-    [[.36,.35,.13],[.72,.65,.28],[.91,.82,.44]]
+    [[.48,.27,.16],[.87,.59,.36],[.99,.85,.65]],
+    [[.43,.24,.17],[.82,.49,.30],[.97,.76,.50]],
+    [[.29,.32,.16],[.53,.55,.27],[.78,.73,.40]]
   ][kind];
   function basis(d) {
     const u = norm(cross(d, Math.abs(d[2]) > .85 ? [0,1,0] : [0,0,1]));
@@ -83,28 +83,62 @@ export function makeCoral(kind) {
       const count=level===4 ? 3 : (rand()>.82 && level>1 ? 3 : 2);
       for (let j=0;j<count;j++) {
         const spread=(j-(count-1)/2);
-        const next=norm(add(add(d,[spread*(.83+rand()*.35),.10,(rand()-.5)*(kind===1 ? .18 : .95)]),mul(u,(rand()-.5)*.26)));
+        const next=norm(add(add(d,[spread*(.62+rand()*.30),.12,(rand()-.5)*(kind===1 ? .18 : 1.12)]),mul(u,(rand()-.5)*.26)));
         tube(end,next,length*(.73+rand()*.13),radius*(.67+rand()*.06),level-1);
       }
     }
   }
   if (kind < 2) {
-    tube([0,-1.45,0],[0,1,0],.78,kind===1?.20:.14,4);
+    // A colony grows from several adjacent stems on a rough substrate.
+    const stems=kind===0 ? 9 : 5;
+    for (let i=0;i<stems;i++) {
+      const angle=i*2.39996;
+      const spread=Math.sqrt((i+.5)/stems);
+      const x=Math.cos(angle)*spread*.64;
+      const z=Math.sin(angle)*spread*(kind===0?.43:.20);
+      tube([x,-1.36+rand()*.06,z],
+        [x*.66+(rand()-.5)*.22,1,z*.5+(rand()-.5)*.24],
+        .72+rand()*.22+(1-spread)*.19,kind===1?.15:.105,3);
+    }
+    const base=[];
+    for (let i=0;i<=18;i++) {
+      const lat=-Math.PI/2+Math.PI*i/18, row=[];
+      for (let j=0;j<=48;j++) {
+        const lon=2*Math.PI*j/48;
+        const n=[Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)];
+        const rough=1+.09*Math.sin(13*n[0]+4*n[2])*Math.cos(12*n[2])+ .035*Math.sin(27*n[0]);
+        const p=[n[0]*.91*rough,-1.43+n[1]*.14*rough,n[2]*.62*rough];
+        const c=mix([.23,.24,.16],[.47,.43,.27],rand()*.7);
+        row.push([p,n,c]);
+      }
+      base.push(row);
+    }
+    for (let i=0;i<18;i++) for (let j=0;j<48;j++) {
+      tri(base[i][j],base[i+1][j],base[i][j+1]);
+      tri(base[i][j+1],base[i+1][j],base[i+1][j+1]);
+    }
   } else {
     // A lobed, ridged boulder form with a continuous labyrinth surface.
-    const rows=112, cols=180, grid=[];
+    const rows=160, cols=256, grid=[];
+    function surface(n) {
+      const wave=Math.sin(13*n[0]+4*Math.sin(8*n[2])+3*Math.sin(7*n[1]))+
+        .72*Math.sin(11*n[2]+3*Math.sin(8*n[1])+2*Math.sin(6*n[0]));
+      const ridge=Math.exp(-Math.abs(wave)*3);
+      const r=1.20+.055*ridge+.045*Math.sin(7*n[0])*Math.cos(6*n[2]);
+      return { p:[n[0]*r,n[1]*r*.8-.15,n[2]*r*.9], ridge };
+    }
     for (let i=0;i<=rows;i++) {
       const lat=-Math.PI/2+Math.PI*i/rows;
       const row=[];
       for (let j=0;j<=cols;j++) {
         const lon=2*Math.PI*j/cols;
         const n=[Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)];
-        const wave=Math.sin(21*n[0]+3*Math.sin(12*n[2])+2*Math.sin(9*n[1]))+
-          Math.sin(19*n[2]+3*Math.sin(10*n[1])+2*Math.sin(8*n[0]));
-        const ridge=Math.exp(-Math.abs(wave)*3);
-        const r=1.20+.09*ridge+.045*Math.sin(7*n[0])*Math.cos(6*n[2]);
-        const p=[n[0]*r,n[1]*r*.8-.15,n[2]*r*.9];
-        row.push([p,n,mix(palette[0],palette[2],.25+.75*ridge)]);
+        const {p,ridge}=surface(n), [u,v]=basis(n), eps=.001;
+        const du=sub(surface(norm(add(n,mul(u,eps)))).p,surface(norm(add(n,mul(u,-eps)))).p);
+        const dv=sub(surface(norm(add(n,mul(v,eps)))).p,surface(norm(add(n,mul(v,-eps)))).p);
+        let normal=norm(cross(du,dv));
+        if (normal.reduce((s,x,k)=>s+x*n[k],0)<0) normal=mul(normal,-1);
+        row.push([p,normal,mix(palette[0],palette[2],.22+.78*ridge)]);
       }
       grid.push(row);
     }
