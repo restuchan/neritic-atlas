@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d1b">
+  <meta name="description" content="Neritic is an interactive field atlas of Caribbean reef-building corals. Explore illustrated 3D specimens and their ecological stories.">
+  <link rel="icon" type="image/svg+xml" href="/mark.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <title>Neritic — The Living Reef Atlas</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="brand" href="#atlas" aria-label="Neritic home">
+        <svg class="brand-mark" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+          <path d="M4 30C4 16 14 6 27 4M9 35C9 21 20 10 34 9M15 39C15 26 25 16 39 15M22 40C22 30 30 22 40 22M29 40C30 34 34 30 40 29" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span>neritic<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#atlas" data-i18n="atlas">Atlas</a>
+        <a class="nav-link" href="#notes" data-i18n="notes">Field notes</a>
+        <a class="nav-link" href="#about" data-i18n="about">About</a>
+      </nav>
+      <button class="language" id="language" type="button" aria-label="Switch language to Indonesian"><span class="selected">EN</span><span class="lang-divider">/</span><span>ID</span></button>
+    </div>
+  </header>
+  <main>
+    <section id="atlas" class="atlas-section">
+      <div class="hero wrap">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="signal"></span><span data-i18n="eyebrow">MARINE FIELD ATLAS</span><span class="eyebrow-line"></span><span>VOL. 01</span></div>
+          <h1><span data-i18n="title1">The living</span><br><em data-i18n="title2">reef atlas.</em></h1>
+          <p class="intro" data-i18n="intro">An interactive field guide to the architects of Caribbean reefs. Explore coral forms, habitats, and the life they support.</p>
+          <a class="primary-btn" href="#collection"><span data-i18n="explore">Explore specimens</span><span class="button-arrow" aria-hidden="true">↗</span></a>
+          <div class="hero-meta"><span class="meta-mark">✳</span><span data-i18n="meta">A DIGITAL NATURAL HISTORY COLLECTION</span></div>
+        </div>
+        <div class="stage" id="stage">
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="stage-top"><span class="fig-tag">FIG. <b id="fig-number">01</b></span><span class="stage-coord">CARIBBEAN / 18° N</span></div>
+          <div class="orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+          <canvas id="specimen" tabindex="0" role="img" aria-label="Interactive three-dimensional coral illustration. Drag or use arrow keys to rotate."></canvas>
+          <div class="stage-bottom">
+            <span class="drag-hint"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M8 9l-3 3 3 3m8-6 3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="drag">Drag to rotate</span></span>
+            <button id="motion" class="motion" type="button" aria-pressed="false"><span class="pause-icon" aria-hidden="true">Ⅱ</span><span data-i18n="pause">Pause motion</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="collection wrap" id="collection">
+        <div class="section-line">
+          <div class="section-heading"><span class="section-index">01 /</span><h2 data-i18n="collection">Specimen collection</h2></div>
+          <span class="collection-count" data-i18n="count">3 SPECIMENS</span>
+        </div>
+        <div class="specimen-tabs" id="specimen-tabs" role="tablist" aria-label="Coral specimens"></div>
+        <div class="specimen-detail" id="specimen-detail" role="tabpanel" tabindex="0"></div>
+      </div>
+    </section>
+    <section id="notes" class="notes-section">
+      <div class="wrap notes-inner">
+        <div class="notes-label"><span class="section-index">02 /</span> <span data-i18n="notes">Field notes</span></div>
+        <div class="notes-content">
+          <h2 data-i18n="notesTitle">A reef is a living city.</h2>
+          <p data-i18n="notesBody">Tiny animals called polyps build hard skeletons over generations. Together, these structures create shelter and feeding grounds for a remarkable range of marine life.</p>
+          <div class="note-grid">
+            <article><span class="note-num">01</span><h3 data-i18n="polypTitle">Meet the polyp</h3><p data-i18n="polypBody">A coral colony is made of individual animals. Their tentacles capture food, while many reef corals also receive energy from symbiotic algae.</p><a href="https://coralreef.noaa.gov/digital-corals/visual-media/infographics/what-makes-coral-reef" target="_blank" rel="noreferrer" data-i18n="source">Read the NOAA source ↗</a></article>
+            <article><span class="note-num">02</span><h3 data-i18n="bleachTitle">When reefs bleach</h3><p data-i18n="bleachBody">Stress, including unusually warm water, can cause corals to lose their symbiotic algae. Prolonged bleaching can threaten their survival.</p><a href="https://oceanservice.noaa.gov/education/tutorial_corals/coral02_zooxanthellae.html" target="_blank" rel="noreferrer" data-i18n="source">Read the NOAA source ↗</a></article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="about" class="about-section wrap">
+      <div class="section-heading"><span class="section-index">03 /</span><h2 data-i18n="about">About</h2></div>
+      <p data-i18n="aboutBody">Neritic is an independent educational atlas. Its procedural 3D models are interpretive illustrations, designed to highlight growth forms. They are not measurements or identification tools.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="footer-brand" href="#atlas">neritic.</a><span data-i18n="footer">INDEPENDENT MARINE FIELD ATLAS</span><a href="#atlas" data-i18n="back">Back to top ↑</a></div></footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
