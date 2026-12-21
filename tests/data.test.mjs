@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { regions } from '../src/data/regions.js';
 import { species, groups } from '../src/data/species.js';
 import { copy } from '../src/i18n.js';
+import { insightsDashboard } from '../src/insights.js';
+import { specimenGuide } from '../src/specimen-guide.js';
 
 test('curated entries have unique IDs and complete bilingual content', () => {
   assert.equal(new Set(regions.map(r=>r.id)).size,regions.length);
@@ -21,6 +23,33 @@ test('curated entries have unique IDs and complete bilingual content', () => {
     for (const id of s.regions) assert.ok(regions.some(r=>r.id===id));
   }
   assert.deepEqual(Object.keys(copy.en).sort(),Object.keys(copy.id).sort());
+});
+
+test('NOAA series retain dates, units and source attribution', async () => {
+  const stations=JSON.parse(await readFile(new URL('../src/data/reef-heat.json',import.meta.url),'utf8'));
+  assert.equal(new Set(stations.map(s=>s.id)).size,stations.length);
+  assert.ok(stations.length>=4);
+  for (const s of stations) {
+    assert.ok(s.source.startsWith('https://coralreefwatch.noaa.gov/'));
+    assert.equal(s.months.length,24);
+    assert.equal(s.months.at(-1).month,s.latest.date.slice(0,7));
+    for (const [i,m] of s.months.entries()) {
+      assert.match(m.month,/^\d{4}-\d{2}$/);
+      if (i) assert.ok(m.month>s.months[i-1].month);
+      assert.ok(m.days>0 && m.days<=31);
+      assert.ok(Number.isFinite(m.sst) && m.dhw>=0);
+    }
+    assert.ok(insightsDashboard(stations,0,s.id,'dhw').includes(s.source));
+    assert.ok(insightsDashboard(stations,1,s.id,'sst').includes('Suhu permukaan laut'));
+  }
+});
+
+test('coral guides expose three selectable features in both languages', () => {
+  for (const kind of [0,1,2]) for (const lang of [0,1]) {
+    const html=specimenGuide(kind,lang,2);
+    assert.equal((html.match(/data-guide=/g)||[]).length,3);
+    assert.match(html,/data-guide="2" aria-pressed="true"/);
+  }
 });
 
 test('bundled maps and attributed occurrence samples are available', async () => {

@@ -1,6 +1,7 @@
 import { regions } from './data/regions.js';
 import { species, groups } from './data/species.js';
 import { icon, contours, organismArt } from './art.js';
+import { specimenGuide } from './specimen-guide.js';
 
 export const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = n => String(n+1).padStart(2,'0');
@@ -75,7 +76,7 @@ export function sampleChart(records,t) {
   const entries=Object.entries(years).sort(([a],[b])=>a.localeCompare(b));
   if (!entries.length) return '';
   const max=Math.max(...entries.map(([,n])=>n));
-  return '<div class="sample-chart"><div class="eyebrow">'+t.insights+'</div><div class="chart-bars">'+
+  return '<div class="sample-chart"><div class="eyebrow">'+t.sampleYears+'</div><div class="chart-bars">'+
     entries.map(([year,n])=>'<div class="chart-item"><span>'+n+'</span><i style="height:'+(n/max*55)+'px"></i><small>'+year+'</small></div>').join('')+'</div></div>';
 }
 export function speciesIndex(t) {
@@ -104,7 +105,8 @@ export function speciesDetail(s,t,lang) {
     '<aside class="region-panel species-panel"><div class="panel-kicker">'+t.fieldNote+'</div><div class="panel-main"><h2>'+esc(s.name[lang])+'</h2>'+
     '<p>'+esc(s.note[lang])+'</p><h3>'+t.habitat+'</h3><p>'+esc(s.habitat[lang])+'</p></div>'+
     '<a class="action dark-action" href="'+s.source+'" target="_blank" rel="noreferrer">'+t.readSource+icon('diagonal')+'</a></aside></div>'+
-    '<p class="subtle">'+t.modelNote+'</p></section>';
+    '<p class="subtle">'+t.modelNote+'</p>'+
+    (s.model!==undefined?'<div id="specimen-guide">'+specimenGuide(s.model,lang)+'</div>':'')+'</section>';
 }
 
 export function comparePage(t) {

@@ -6,10 +6,12 @@ import { mountSpecimen } from './viewer.js';
 import { home, regionPanel, regionIndex, regionDetail, recordList, sampleChart, speciesIndex, speciesResults, speciesDetail, comparePage, compareItem, heading } from './views.js';
 import { learningPage, quizContent, ecosystemContent } from './learning.js';
 import { icon } from './art.js';
+import { insightsPage, insightsDashboard, insightsError } from './insights.js';
+import { specimenGuide } from './specimen-guide.js';
 
 const main=document.querySelector('#main');
 let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=0, chosen=-1;
-let recordsRequest=0, samplesPromise;
+let recordsRequest=0, samplesPromise, heatPromise, heatStations, heatStation='west-papua', heatMetric='dhw';
 try { lang=localStorage.getItem('neritic-language')==='id'?1:0; } catch {}
 const t=()=>lang?copy.id:copy.en;
 function getRoute() {
@@ -67,6 +69,22 @@ function loadSamples() {
     if (!r.ok) throw new Error('Sample unavailable'); return r.json();
   }).catch(e=>{ samplesPromise=null; throw e; });
   return samplesPromise;
+}
+async function loadInsights() {
+  if (!heatPromise) heatPromise=fetch('/data/reef-heat.json').then(r=>{
+    if (!r.ok) throw new Error('NOAA snapshot unavailable'); return r.json();
+  }).catch(e=>{ heatPromise=null; throw e; });
+  try {
+    heatStations=await heatPromise;
+    renderInsights();
+  } catch {
+    const el=document.querySelector('#heat-dashboard');
+    if (el) el.innerHTML=insightsError(lang);
+  }
+}
+function renderInsights() {
+  const el=document.querySelector('#heat-dashboard');
+  if (el && heatStations?.length) el.innerHTML=insightsDashboard(heatStations,lang,heatStation,heatMetric);
 }
 function showRecords(records,mode,date) {
   const el=document.querySelector('#records');
@@ -146,6 +164,8 @@ function renderRoute(focus=false) {
     main.innerHTML=comparePage(tr); compareUpdate(0); compareUpdate(1);
   } else if (route==='learn') {
     quiz=0; chosen=-1; main.innerHTML=learningPage(tr,lang); renderQuiz(); ecosystem('reef');
+  } else if (route==='insights') {
+    main.innerHTML=insightsPage(tr,lang); loadInsights();
   } else if (route==='about') {
     main.innerHTML='<section class="wrap inner-page">'+heading(tr.eyebrow,tr.method,tr.methodIntro)+
       '<div class="lesson-grid"><article class="paper-panel"><h2>Natural Earth</h2><p>Public-domain 1:110m land polygons for the globe.</p><a class="text-link" href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth ↗</a></article>'+
@@ -169,6 +189,14 @@ document.addEventListener('click',e=>{
   if (b.hasAttribute('data-reset')) globe?.reset();
   if (b.dataset.viewerZoom) viewer?.zoom(Number(b.dataset.viewerZoom));
   if (b.hasAttribute('data-viewer-reset')) viewer?.reset();
+  if (b.dataset.guide!==undefined) {
+    const s=species.find(x=>x.id===getRoute().pathname.split('/')[2]);
+    const box=document.querySelector('#specimen-guide'), index=Number(b.dataset.guide);
+    if (s && box) {
+      box.innerHTML=specimenGuide(s.model,lang,index);
+      box.querySelector('[data-guide="'+index+'"]')?.focus();
+    }
+  }
   if (b.dataset.group) {
     group=b.dataset.group;
     document.querySelectorAll('[data-group]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); results();
@@ -181,7 +209,14 @@ document.addEventListener('click',e=>{
   if (b.hasAttribute('data-next')) { quiz=(quiz+1)%3; chosen=-1; renderQuiz(); }
 });
 document.addEventListener('input',e=>{ if (e.target.id==='species-search') results(); });
-document.addEventListener('change',e=>{ if (e.target.dataset.compare!==undefined) compareUpdate(Number(e.target.dataset.compare)); });
+document.addEventListener('change',e=>{
+  if (e.target.dataset.compare!==undefined) compareUpdate(Number(e.target.dataset.compare));
+  if (e.target.id==='heat-station'||e.target.id==='heat-metric') {
+    const id=e.target.id;
+    if (id==='heat-station') heatStation=e.target.value; else heatMetric=e.target.value;
+    renderInsights(); document.getElementById(id)?.focus();
+  }
+});
 document.querySelector('.skip-link').addEventListener('click',e=>{ e.preventDefault(); main.focus(); });
 window.addEventListener('hashchange',()=>renderRoute(true));
 renderRoute();

@@ -179,6 +179,44 @@ h1 { font:400 clamp(49px,5.5vw,88px)/.98 var(--serif); letter-spacing:-.065em; m
 .glossary>div { border-bottom:1px solid var(--line); padding:10px 0; }
 .glossary dt { font:400 22px var(--serif); }
 .glossary dd { color:var(--muted); margin:5px 0; line-height:1.5; }
+.insights-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(250px,.8fr); gap:14px; align-items:start; }
+.heat-panel { min-width:0; }
+.heat-controls { display:flex; flex-wrap:wrap; gap:14px; }
+.heat-controls .search-label { flex:1; min-width:150px; }
+.heat-controls select { width:100%; min-width:0; }
+.heat-stat { display:flex; justify-content:space-between; align-items:end; gap:12px; padding:24px 0; margin:8px 0 20px; border-bottom:1px solid #b9c4b6; }
+.heat-stat .eyebrow { color:#49675e; }
+.heat-stat strong { display:block; font:400 clamp(36px,5vw,66px)/1.1 var(--serif); letter-spacing:-.06em; }
+.heat-stat small { font:400 16px var(--mono); letter-spacing:0; }
+.heat-metric { font:12px var(--mono); text-align:right; }
+.heat-panel figure { margin:0; }
+.heat-plot { width:100%; height:auto; overflow:visible; }
+.heat-plot text { fill:#49675e; font:12px var(--mono); }
+.heat-grid { stroke:#b9c4b6; stroke-width:1; stroke-dasharray:3 4; }
+.heat-line { fill:none; stroke:#237467; stroke-width:2.5; stroke-linejoin:round; }
+.heat-point { fill:#237467; stroke:var(--paper); stroke-width:1.5; }
+.heat-panel figcaption { color:#49675e; font-size:13px; line-height:1.5; }
+.heat-table { margin-top:20px; }
+.heat-table summary { cursor:pointer; font:700 13px var(--mono); }
+.table-scroll { overflow-x:auto; }
+.heat-table table { width:100%; border-collapse:collapse; margin-top:12px; text-align:left; font-size:14px; }
+.heat-table caption { text-align:left; margin:5px 0; }
+.heat-table th,.heat-table td { padding:7px; border-bottom:1px solid #b9c4b6; }
+.guide-section { margin-top:30px; }
+.guide-layout { display:grid; grid-template-columns:minmax(200px,.85fr) minmax(0,1.15fr); gap:24px; align-items:center; margin-top:14px; }
+.guide-diagram { width:100%; max-height:270px; }
+.guide-marker circle { fill:#e9e9d9; stroke:#476a58; stroke-width:1.5; }
+.guide-marker text { fill:#18332f; font:700 11px var(--mono); }
+.guide-marker.active circle { fill:#183c35; stroke:#183c35; }
+.guide-marker.active text { fill:#e9e9d9; }
+.guide-options { display:flex; flex-wrap:wrap; gap:8px; }
+.guide-options button { background:transparent; color:var(--ink); border:1px solid #82988a; border-radius:3px; padding:8px 12px; font:700 12px var(--mono); }
+.guide-options button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+.guide-description { border-top:1px solid #b9c4b6; margin-top:16px; padding-top:14px; }
+.guide-description h3 { font:400 24px var(--serif); margin-bottom:4px; }
+.heat-aside h2 { margin:22px 0 12px; font:400 36px var(--serif); letter-spacing:-.04em; }
+.heat-aside p { color:var(--muted); line-height:1.55; }
+.heat-aside .action,.heat-aside .text-link { margin-top:12px; }
 @media (max-width:1000px) {
   .explorer-layout { grid-template-columns:minmax(0,1.6fr) minmax(260px,.9fr); }
   .region-panel { padding:22px; }
@@ -214,6 +252,11 @@ h1 { font:400 clamp(49px,5.5vw,88px)/.98 var(--serif); letter-spacing:-.065em; m
   .species-art { height:110px; }
   .species-card h2 { font-size:19px; }
   .glossary { grid-template-columns:1fr; }
+  .insights-layout { grid-template-columns:1fr; }
+  .main-nav { overflow-x:auto; gap:14px; }
+  .heat-panel { padding:16px; }
+  .heat-plot text { font-size:15px; }
+  .guide-layout { grid-template-columns:1fr; gap:12px; }
 }
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
