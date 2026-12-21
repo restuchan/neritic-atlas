@@ -1,0 +1,357 @@
+{
+    "caribbean":  {
+                      "records":  [
+                                      {
+                                          "lat":  25,
+                                          "id":  "000007c6-34f7-4d6d-851c-1643e10ea579",
+                                          "lon":  -80.5,
+                                          "license":  "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                                          "datasetId":  "208bbf73-5dac-4d20-a017-5fc7d18a5b48",
+                                          "name":  "Scarus iseri",
+                                          "dataset":  "Florida Keys Reef Visual Census 2011",
+                                          "date":  "2011-08-16"
+                                      },
+                                      {
+                                          "lat":  24.7,
+                                          "id":  "00003d64-6030-483c-bde4-ad6ac228352c",
+                                          "lon":  -80.8,
+                                          "license":  "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                                          "datasetId":  "d50e0443-4d84-4bd9-a5ad-4d417a7607e2",
+                                          "name":  "Acanthurus bahianus",
+                                          "dataset":  "Florida Keys Reef Visual Census 2009",
+                                          "date":  "2009-07-22"
+                                      },
+                                      {
+                                          "lat":  24.5,
+                                          "id":  "00004000-8ad9-428c-95a6-a593b371301a",
+                                          "lon":  -81.6,
+                                          "license":  "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                                          "datasetId":  "0c61d911-3b74-4ba0-97b5-eebf411843d6",
+                                          "name":  "Halichoeres garnoti",
+                                          "dataset":  "Florida Keys Reef Visual Census 2001",
+                                          "date":  "2001-06-18"
+                                      },
+                                      {
+                                          "lat":  24.5,
+                                          "id":  "000053d2-33af-4f79-95ed-3880ca285e3e",
+                                          "lon":  -81.7,
+                                          "license":  "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                                          "datasetId":  "a3e4bd6a-d99a-4eaf-9aef-d197929bf66b",
+                                          "name":  "Haemulon plumierii",
+                                          "dataset":  "Florida Keys Reef Visual Census 2007",
+                                          "date":  "2007-09-11"
+                                      },
+                                      {
+                                          "lat":  24.4,
+                                          "id":  "000061d0-43b2-497b-9a70-8063eb3ac4a6",
+                                          "lon":  -81.9,
+                                          "license":  "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                                          "datasetId":  "bcd1a4f5-c99b-404d-b01a-47e8a5d80e2b",
+                                          "name":  "Scarus vetula",
+                                          "dataset":  "Florida Keys Reef Visual Census 2014",
+                                          "date":  "2014-06-19"
+                                      },
+                                      {
+                                          "lat":  24.6,
+                                          "id":  "0000691a-9535-4626-b2ef-a75be0cc2366",
+                                          "lon":  -81.3,
+                                          "license":  "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                                          "datasetId":  "208bbf73-5dac-4d20-a017-5fc7d18a5b48",
+                                          "name":  "Coryphopterus personatus",
+                                          "dataset":  "Florida Keys Reef Visual Census 2011",
+                                          "date":  "2011-06-05"
+                                      },
+                                      {
+                                          "lat":  24.4,
+                                          "id":  "00007bb0-c0c9-4ec4-950b-748d3a52b914",
+                                          "lon":  -81.9,
+                                          "license":  "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                                          "datasetId":  "03b75eb2-4672-42de-8211-f7c1daa39648",
+                                          "name":  "Pomacanthus arcuatus",
+                                          "dataset":  "Florida Keys Reef Visual Census 2018",
+                                          "date":  "2018-09-11"
+                                      },
+                                      {
+                                          "lat":  24.6,
+                                          "id":  "00009d2a-7b35-4e1a-827f-c59f7f167d5e",
+                                          "lon":  -81.7,
+                                          "license":  "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+                                          "datasetId":  "0b42117b-0522-44a9-baea-253fff0771a8",
+                                          "name":  "Stegastes variabilis",
+                                          "dataset":  "Florida Keys Reef Visual Census 2005",
+                                          "date":  "2005-06-16"
+                                      }
+                                  ],
+                      "retrieved":  "2026-12-21"
+                  },
+    "galapagos":  {
+                      "records":  [
+                                      {
+                                          "lat":  -0.4,
+                                          "id":  "0004e101-3b89-4445-95f3-9ac6259b61c2",
+                                          "lon":  -90.3,
+                                          "license":  "https://creativecommons.org/publicdomain/zero/1.0/",
+                                          "datasetId":  "aa16d305-d413-4c4a-90be-b1ec3298d58d",
+                                          "name":  "Doriopsilla rowena",
+                                          "dataset":  "OBIS dataset aa16d305-d413-4c4a-90be-b1ec3298d58d",
+                                          "date":  "1991-09-10"
+                                      },
+                                      {
+                                          "lat":  -0.4,
+                                          "id":  "000979d0-03ba-4b09-aea9-13ed69f9e935",
+                                          "lon":  -90.3,
+                                          "license":  "https://creativecommons.org/publicdomain/zero/1.0/",
+                                          "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                          "name":  "Creagrus furcatus",
+                                          "dataset":  "iNaturalist research-grade observations",
+                                          "date":  "2009-04-09T18:21:00-06:00"
+                                      },
+                                      {
+                                          "lat":  -0.3,
+                                          "id":  "000d4406-bfd9-4367-affc-ead97327dfd1",
+                                          "lon":  -90.6,
+                                          "license":  "https://creativecommons.org/publicdomain/zero/1.0/",
+                                          "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                          "name":  "Spheniscus mendiculus",
+                                          "dataset":  "iNaturalist research-grade observations",
+                                          "date":  "2022-04-25T14:13:00-06:00"
+                                      },
+                                      {
+                                          "lat":  -0.8,
+                                          "id":  "0010642d-dd20-43f1-8122-b93b59c47ee3",
+                                          "lon":  -90.3,
+                                          "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                          "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                          "name":  "Haemulon scudderii",
+                                          "dataset":  "iNaturalist research-grade observations",
+                                          "date":  "2019-07-06T13:32:00-05:00"
+                                      },
+                                      {
+                                          "lat":  -0.8,
+                                          "id":  "0010efed-f0b5-4d5b-b3fa-b2513b1bc54d",
+                                          "lon":  -90.3,
+                                          "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                          "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                          "name":  "Laguncularia racemosa",
+                                          "dataset":  "iNaturalist research-grade observations",
+                                          "date":  "2018-12-31T08:22:00-06:00"
+                                      },
+                                      {
+                                          "lat":  -1,
+                                          "id":  "00152bb2-2633-40c5-b75e-3c233c22ff75",
+                                          "lon":  -91,
+                                          "license":  "https://creativecommons.org/publicdomain/zero/1.0/",
+                                          "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                          "name":  "Charadrius semipalmatus",
+                                          "dataset":  "iNaturalist research-grade observations",
+                                          "date":  "2022-04-28T09:37:00-06:00"
+                                      },
+                                      {
+                                          "lat":  -1,
+                                          "id":  "001ab579-7dc5-4558-8816-75d880f24427",
+                                          "lon":  -91,
+                                          "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                          "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                          "name":  "Arenaria interpres",
+                                          "dataset":  "iNaturalist research-grade observations",
+                                          "date":  "2023-02-19T13:47:00-06:00"
+                                      },
+                                      {
+                                          "lat":  -1.4,
+                                          "id":  "0020c062-0715-444d-83e6-e8ecd9f92629",
+                                          "lon":  -89.7,
+                                          "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                          "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                          "name":  "Stegastes beebei",
+                                          "dataset":  "iNaturalist research-grade observations",
+                                          "date":  "2022-12-14T10:53:00-06:00"
+                                      }
+                                  ],
+                      "retrieved":  "2026-12-21"
+                  },
+    "wakatobi":  {
+                     "records":  [
+                                     {
+                                         "lat":  -5.8,
+                                         "id":  "000bacab-7b5c-4db6-b065-71cd717c6513",
+                                         "lon":  123.9,
+                                         "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                         "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                         "name":  "Pygoplites diacanthus",
+                                         "dataset":  "iNaturalist research-grade observations",
+                                         "date":  "2013-02-09T16:14:00+08:00"
+                                     },
+                                     {
+                                         "lat":  -5.3,
+                                         "id":  "0050ded0-bde5-4e42-a27a-0794a6645a43",
+                                         "lon":  123.6,
+                                         "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                         "datasetId":  "015f58ef-99a1-4ee7-b78a-84a3d473bef7",
+                                         "name":  "Goniobranchus coi",
+                                         "dataset":  "Nudi Pixel Nudibranch and Sea Slug Observations",
+                                         "date":  "2009-01-23"
+                                     },
+                                     {
+                                         "lat":  -5.8,
+                                         "id":  "0056cfb8-d9a1-46bc-957a-827e302581e3",
+                                         "lon":  123.9,
+                                         "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                         "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                         "name":  "Scolopsis margaritifera",
+                                         "dataset":  "iNaturalist research-grade observations",
+                                         "date":  "2013-02-10T15:59:00+08:00"
+                                     },
+                                     {
+                                         "lat":  -5.8,
+                                         "id":  "00729621-2052-407c-875a-d6467c5aa30e",
+                                         "lon":  123.9,
+                                         "license":  "http://creativecommons.org/licenses/by/4.0/legalcode",
+                                         "datasetId":  "04e3fd32-b08b-4806-a016-d2dff52ae55a",
+                                         "name":  "Acanthastrea echinata",
+                                         "dataset":  "Asia-Pacific Dataset",
+                                         "date":  "1984-09"
+                                     },
+                                     {
+                                         "lat":  -5.8,
+                                         "id":  "00efceb3-7e32-4990-bd70-a239c6289234",
+                                         "lon":  123.9,
+                                         "license":  "http://creativecommons.org/licenses/by/4.0/legalcode",
+                                         "datasetId":  "04e3fd32-b08b-4806-a016-d2dff52ae55a",
+                                         "name":  "Acropora cytherea",
+                                         "dataset":  "Asia-Pacific Dataset",
+                                         "date":  "1984-09"
+                                     },
+                                     {
+                                         "lat":  -5.9,
+                                         "id":  "01040e06-aba2-45e1-978f-13eb2f33ac04",
+                                         "lon":  124,
+                                         "license":  "http://creativecommons.org/licenses/by/4.0/legalcode",
+                                         "datasetId":  "04e3fd32-b08b-4806-a016-d2dff52ae55a",
+                                         "name":  "Trapezia lutea",
+                                         "dataset":  "Asia-Pacific Dataset",
+                                         "date":  "1984-09-11"
+                                     },
+                                     {
+                                         "lat":  -5.3,
+                                         "id":  "012601c6-705b-4df9-84ce-14b625dcb334",
+                                         "lon":  123.6,
+                                         "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                         "datasetId":  "015f58ef-99a1-4ee7-b78a-84a3d473bef7",
+                                         "name":  "Chromodoris lochi",
+                                         "dataset":  "Nudi Pixel Nudibranch and Sea Slug Observations",
+                                         "date":  "2009-09-29"
+                                     },
+                                     {
+                                         "lat":  -5.8,
+                                         "id":  "01ec0841-ab11-4304-a195-4c38fa0adb5f",
+                                         "lon":  123.8,
+                                         "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                         "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                         "name":  "Dascyllus reticulatus",
+                                         "dataset":  "iNaturalist research-grade observations",
+                                         "date":  "2013-02-09T12:01:00+08:00"
+                                     }
+                                 ],
+                     "retrieved":  "2026-12-21"
+                 },
+    "raja-ampat":  {
+                       "records":  [
+                                       {
+                                           "lat":  -0.4,
+                                           "id":  "00009ded-a29a-4903-8627-87512ad51179",
+                                           "lon":  130.7,
+                                           "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                           "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                           "name":  "Plectropomus oligacanthus",
+                                           "dataset":  "iNaturalist research-grade observations",
+                                           "date":  "2025-12-03T11:50:57+09:00"
+                                       },
+                                       {
+                                           "lat":  -0.6,
+                                           "id":  "000fcba1-7970-4712-bf06-b791eebda2a8",
+                                           "lon":  130.5,
+                                           "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                           "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                           "name":  "Lethrinus olivaceus",
+                                           "dataset":  "iNaturalist research-grade observations",
+                                           "date":  "2023-09-26T14:40:00+09:00"
+                                       },
+                                       {
+                                           "lat":  -0.6,
+                                           "id":  "0012d110-b683-4fd9-8b9e-a8e1fb736a8a",
+                                           "lon":  130.7,
+                                           "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                           "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                           "name":  "Diproctacanthus xanthurus",
+                                           "dataset":  "iNaturalist research-grade observations",
+                                           "date":  "2025-12-03T12:34:13+09:00"
+                                       },
+                                       {
+                                           "lat":  -0.7,
+                                           "id":  "00202ba2-2194-4594-a0a0-a6abcd6cc39b",
+                                           "lon":  130.3,
+                                           "license":  "https://creativecommons.org/publicdomain/zero/1.0/",
+                                           "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                           "name":  "Chaetodon adiergastos",
+                                           "dataset":  "iNaturalist research-grade observations",
+                                           "date":  "2025-03-05T11:10:00+09:00"
+                                       },
+                                       {
+                                           "lat":  -0.6,
+                                           "id":  "00202c41-ce0c-4689-ac68-58313c5808c8",
+                                           "lon":  130.7,
+                                           "license":  "https://creativecommons.org/publicdomain/zero/1.0/",
+                                           "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                           "name":  "Labrichthys unilineatus",
+                                           "dataset":  "iNaturalist research-grade observations",
+                                           "date":  "2026-02-02T08:49:00+09:00"
+                                       },
+                                       {
+                                           "lat":  -0.6,
+                                           "id":  "002050e2-b04c-4c58-8e29-4bfd8a424f63",
+                                           "lon":  130.5,
+                                           "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                           "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                           "name":  "Platax boersii",
+                                           "dataset":  "iNaturalist research-grade observations",
+                                           "date":  "2023-09-25T17:21:00+09:00"
+                                       },
+                                       {
+                                           "lat":  -0.6,
+                                           "id":  "002277db-f9c4-4842-a7a6-f5c5e0755708",
+                                           "lon":  130.3,
+                                           "license":  "https://creativecommons.org/publicdomain/zero/1.0/",
+                                           "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                           "name":  "Scarus schlegeli",
+                                           "dataset":  "iNaturalist research-grade observations",
+                                           "date":  "2026-01-31T10:34:00+09:00"
+                                       },
+                                       {
+                                           "lat":  -0.6,
+                                           "id":  "002463bf-686c-4db5-83d1-471453e23a60",
+                                           "lon":  130.6,
+                                           "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                           "datasetId":  "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a",
+                                           "name":  "Chaetodon trifascialis",
+                                           "dataset":  "iNaturalist research-grade observations",
+                                           "date":  "2024-12-30T14:00:00+09:00"
+                                       }
+                                   ],
+                       "retrieved":  "2026-12-21"
+                   },
+    "great-barrier-reef":  {
+                               "records":  [
+                                               {
+                                                   "lat":  -23.2,
+                                                   "id":  "0000df83-ba34-4d09-82f0-c0367f1d27c1",
+                                                   "lon":  152.5,
+                                                   "license":  "https://creativecommons.org/licenses/by/4.0/",
+                                                   "datasetId":  "48cb8624-a221-47ed-9a6d-b99b0bb394e0",
+                                                   "name":  "Thalassarche melanophris",
+                                                   "dataset":  "OBIS dataset 48cb8624-a221-47ed-9a6d-b99b0bb394e0",
+                                                   "date":  "2006-06-25T22:38:08"
+                                               }
+                                           ],
+                               "retrieved":  "2026-12-21"
+                           }
+}

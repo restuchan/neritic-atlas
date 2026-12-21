@@ -163,7 +163,7 @@ export function createRenderer(canvas) {
   if (!gl) return null;
   const vertexSource=`
     attribute vec3 position; attribute vec3 normal; attribute vec3 color;
-    uniform vec2 rotation; uniform float aspect;
+    uniform vec2 rotation; uniform float aspect; uniform float zoom;
     varying vec3 vNormal; varying vec3 vColor;
     vec3 rotate(vec3 p) {
       float a=rotation.x, b=rotation.y;
@@ -173,7 +173,7 @@ export function createRenderer(canvas) {
     void main() {
       vec3 p=rotate(position); vNormal=rotate(normal); vColor=color;
       float w=4.8-p.z;
-      gl_Position=vec4(p.x*2.55/aspect,p.y*2.55,-p.z*.45,w);
+      gl_Position=vec4(p.x*2.55*zoom/aspect,p.y*2.55*zoom,-p.z*.45,w);
     }`;
   const fragmentSource=`
     precision mediump float;
@@ -203,18 +203,19 @@ export function createRenderer(canvas) {
     const loc=gl.getAttribLocation(program,name);
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,3,gl.FLOAT,false,36,offset);
   }
-  const rotation=gl.getUniformLocation(program,'rotation'), aspect=gl.getUniformLocation(program,'aspect');
+  const rotation=gl.getUniformLocation(program,'rotation'), aspect=gl.getUniformLocation(program,'aspect'), zoom=gl.getUniformLocation(program,'zoom');
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0,0,0,0);
   let count=0;
   return {
     setModel(mesh) { gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW); count=mesh.length/9; },
-    draw(yaw,pitch) {
+    dispose() { gl.deleteBuffer(buffer); gl.deleteProgram(program); },
+    draw(yaw,pitch,scale=1) {
       const dpr=Math.min(devicePixelRatio||1,2);
       const w=Math.max(1,Math.round(canvas.clientWidth*dpr)), h=Math.max(1,Math.round(canvas.clientHeight*dpr));
       if (canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
       gl.viewport(0,0,w,h); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.uniform2f(rotation,yaw,pitch); gl.uniform1f(aspect,w/h);
+      gl.uniform2f(rotation,yaw,pitch); gl.uniform1f(aspect,w/h); gl.uniform1f(zoom,scale);
       gl.drawArrays(gl.TRIANGLES,0,count);
     }
   };
