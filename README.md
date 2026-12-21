@@ -1,5 +1,7 @@
 # Neritic — The Living Reef Atlas
 
+[Live atlas](https://neritic-atlas.vercel.app) · [GitHub repository](https://github.com/restuchan/neritic-atlas)
+
 An interactive natural history atlas of three Caribbean reef-building corals. Explore original procedural 3D illustrations, compare colony forms, and read short, sourced field notes in English or Indonesian.
 
 ## Run locally
