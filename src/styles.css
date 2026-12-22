@@ -265,6 +265,13 @@ h1 { font:400 clamp(49px,5.5vw,88px)/.98 var(--serif); letter-spacing:-.065em; m
 .museum-controls .subtle { margin:0; }
 .anatomy-panel { margin-top:14px; }
 .museum-stage { height:clamp(260px,29vw,440px); margin:14px 0 0; }
+.specimen-source { margin:14px 0 10px; }
+.specimen-source-options { display:flex; flex-wrap:wrap; gap:6px; }
+.specimen-source-options button { border:1px solid #789087; border-radius:3px; background:transparent; color:inherit; padding:8px 12px; font:700 12px var(--mono); }
+.specimen-source-options button[aria-pressed="true"] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.specimen-source p { margin:7px 0; font:12px/1.5 var(--mono); }
+.specimen-source a { text-decoration:underline; text-underline-offset:3px; }
+.specimen-load-error { position:absolute; inset:0; display:grid; place-items:center; margin:0; padding:20px; color:var(--text); text-align:center; }
 .museum-grid .paper-panel { min-width:0; }
 .museum-grid .museum-controls { margin-bottom:16px; }
 .specimen-stage:fullscreen { width:100vw; height:100vh; border:0; }

@@ -15,6 +15,7 @@ import { selectSeries, seriesCsv } from './series.js';
 import { aboutPage } from './about.js';
 import { organismArt } from './art.js';
 import { museumControls, museumPage, museumNote, anatomyGuide } from './museum.js';
+import { defaultSpecimenVariant } from './specimen-sources.js';
 import { newLabState, labPage, labContent, heatResult } from './lab.js';
 import { createAdvancedState, mountAdvancedLab } from './advanced-lab.js';
 
@@ -109,16 +110,16 @@ function playbackLabel(slot,playing) {
   button.setAttribute('aria-pressed',String(playing));
   button.textContent=playing?button.dataset.pauseLabel:button.dataset.playLabel;
 }
-function mountMuseumSlot(i,id) {
+function mountMuseumSlot(i,id,variant=defaultSpecimenVariant(id)) {
   const s=species.find(x=>x.id===id);
   const stage=document.querySelector('#museum-stage-'+i);
   if (!s || !stage) return;
   museumViewers[i]?.destroy(); museumViewers[i]=null;
   stage.innerHTML='<canvas tabindex="0" role="img" aria-label="3D specimen '+(i+1)+'"></canvas>';
   const controls=document.querySelector('#museum-controls-'+i);
-  controls.innerHTML=museumControls(s.model??s.id,lang,String(i));
+  controls.innerHTML=museumControls(s.model??s.id,lang,String(i),variant);
   document.querySelector('#museum-note-'+i).innerHTML=museumNote(s,lang);
-  museumViewers[i]=mountSpecimen(stage.querySelector('canvas'),s.model??s.id,p=>playbackLabel(String(i),p));
+  museumViewers[i]=mountSpecimen(stage.querySelector('canvas'),s.model??s.id,p=>playbackLabel(String(i),p),variant);
   if (!museumViewers[i]) {
     stage.innerHTML='<div class="model-fallback">'+organismArt(s)+'</div>';
     controls.innerHTML='';
@@ -258,7 +259,7 @@ function renderRoute(focus=false) {
     main.innerHTML=s?speciesDetail(s,tr,lang):speciesIndex(tr,lang);
     if (s) {
       const canvas=document.querySelector('#coral-viewer');
-      viewer=mountSpecimen(canvas,s.model??s.id,p=>playbackLabel('detail',p));
+      viewer=mountSpecimen(canvas,s.model??s.id,p=>playbackLabel('detail',p),defaultSpecimenVariant(s.id));
       if (!viewer) {
         const fallback=document.createElement('div');
         fallback.className='model-fallback'; fallback.innerHTML=organismArt(s);
@@ -302,6 +303,25 @@ function renderRoute(focus=false) {
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if (!b) return;
+  if (b.dataset.specimenSource) {
+    const slot=b.dataset.slot, variant=b.dataset.specimenSource;
+    if (slot==='detail') {
+      const id=getRoute().pathname.split('/')[2], s=species.find(x=>x.id===id);
+      const canvas=document.querySelector('#coral-viewer');
+      if (!s||!canvas) return;
+      viewer?.destroy();
+      const fresh=canvas.cloneNode(false);
+      fresh.style.visibility=''; canvas.replaceWith(fresh);
+      document.querySelector('#detail-museum-controls').innerHTML=museumControls(s.model??s.id,lang,slot,variant);
+      document.querySelector('.specimen-caption').textContent=variant==='scan'?(lang?'Pindaian Smithsonian':'Smithsonian scan'):(lang?'Model ilustratif':'Illustrative model');
+      viewer=mountSpecimen(fresh,s.model??s.id,p=>playbackLabel('detail',p),variant);
+    } else {
+      const select=document.querySelector('[data-museum-select="'+slot+'"]');
+      if (select) mountMuseumSlot(Number(slot),select.value,variant);
+    }
+    document.querySelector('[data-specimen-source="'+variant+'"][data-slot="'+slot+'"]')?.focus();
+    return;
+  }
   if (b.id==='language') {
     lang=1-lang; try { localStorage.setItem('neritic-language',lang?'id':'en'); } catch {}
     renderRoute(); document.querySelector('#language').focus(); return;

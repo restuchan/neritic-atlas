@@ -1,5 +1,6 @@
 import { anatomy } from './data/anatomy.js';
 import { motionMode } from './viewer.js';
+import { defaultSpecimenVariant, specimenSourcePicker } from './specimen-sources.js';
 
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const words={
@@ -14,12 +15,12 @@ const words={
   unavailable:['3D view unavailable. Open the species notes to see the illustration.','Tampilan 3D tidak tersedia. Buka catatan spesies untuk melihat ilustrasi.']
 };
 const w=(key,lang)=>words[key][lang];
-export function museumControls(kind,lang,slot='detail') {
-  const mode=motionMode(kind);
-  return '<div class="museum-controls" role="group" aria-label="'+w('title',lang)+'">'+
+export function museumControls(kind,lang,slot='detail',variant=defaultSpecimenVariant(kind)) {
+  const mode=variant!=='scan'&&motionMode(kind);
+  return specimenSourcePicker(kind,lang,slot,variant)+'<div class="museum-controls" role="group" aria-label="'+w('title',lang)+'">'+
     ['side','top','front','underside'].map(k=>'<button type="button" data-museum-view="'+k+'" data-slot="'+slot+'">'+w(k,lang)+'</button>').join('')+
     '<button type="button" data-museum-play data-slot="'+slot+'" data-play-label="'+w('play',lang)+'" data-pause-label="'+w('pause',lang)+'" aria-pressed="false" '+(mode?'':'disabled')+'>'+w('play',lang)+'</button>'+
-    (mode?'':'<span class="subtle">'+w('static',lang)+'</span>')+'</div>';
+    (mode?'':'<span class="subtle">'+(variant==='scan'?(lang?'Pindaian spesimen diam.':'Preserved scan is stationary.'):w('static',lang))+'</span>')+'</div>';
 }
 export function anatomyGuide(id,lang,active=0) {
   const items=anatomy[id];

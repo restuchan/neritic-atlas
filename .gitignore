@@ -3,5 +3,6 @@ dist/
 .vercel/
 *.log
 .model-venv/
+src/draco/
 __pycache__/
 src/museum-renderer.js
