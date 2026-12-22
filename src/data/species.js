@@ -1,3 +1,5 @@
+import { fieldSpecies } from './field-species.js';
+
 export const species = [
   { id:'staghorn', name:['Staghorn coral','Karang tanduk rusa'], scientific:'Acropora cervicornis', group:'corals', model:0,
     habitat:['Shallow Caribbean reefs','Terumbu dangkal Karibia'],
@@ -30,7 +32,8 @@ export const species = [
   { id:'clownfish', name:['Clown anemonefish','Ikan badut biasa'], scientific:'Amphiprion ocellaris', group:'fish',
     habitat:['Tropical Indo-Pacific reefs','Terumbu tropis Indo-Pasifik'],
     note:['A small reef fish associated with host sea anemones.','Ikan karang kecil yang hidup berasosiasi dengan anemon laut inangnya.'],
-    source:'https://www.fishbase.se/summary/Amphiprion-ocellaris.html', regions:[] }
+    source:'https://www.fishbase.se/summary/Amphiprion-ocellaris.html', regions:[] },
+  ...fieldSpecies
 ];
 
-export const groups = ['corals','fish','mammals','reptiles'];
+export const groups = ['corals','fish','mammals','reptiles','invertebrates'];
