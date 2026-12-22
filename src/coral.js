@@ -164,6 +164,7 @@ export function createRenderer(canvas) {
   const vertexSource=`
     attribute vec3 position; attribute vec3 normal; attribute vec3 color;
     uniform vec2 rotation; uniform float aspect; uniform float zoom;
+    uniform vec2 motion;
     varying vec3 vNormal; varying vec3 vColor;
     vec3 rotate(vec3 p) {
       float a=rotation.x, b=rotation.y;
@@ -171,7 +172,27 @@ export function createRenderer(canvas) {
       return vec3(p.x,cos(b)*p.y-sin(b)*p.z,sin(b)*p.y+cos(b)*p.z);
     }
     void main() {
-      vec3 p=rotate(position); vNormal=rotate(normal); vColor=color;
+      vec3 shape=position;
+      float t=motion.x, mode=motion.y;
+      if (mode>0.5 && mode<1.5) {
+        float tail=smoothstep(-0.1,1.4,shape.x);
+        shape.z+=sin(t*4.0-shape.x*3.8)*tail*0.16;
+      } else if (mode>1.5 && mode<2.5) {
+        float wing=smoothstep(0.22,1.4,abs(shape.x));
+        shape.y+=sin(t*2.6-abs(shape.x)*0.9)*wing*0.30;
+      } else if (mode>2.5 && mode<3.5) {
+        float fin=smoothstep(0.55,1.3,abs(shape.x));
+        shape.y+=sin(t*2.8+shape.z)*fin*0.20;
+      } else if (mode>3.5 && mode<4.5) {
+        float arm=smoothstep(0.35,1.25,length(shape.xz));
+        shape.y+=sin(t*2.2+shape.x*3.0+shape.z*2.0)*arm*0.09;
+      } else if (mode>5.5) {
+        float tail=smoothstep(0.15,1.4,shape.x);
+        shape.y+=sin(t*2.8-shape.x*2.0)*tail*0.18;
+      } else if (mode>4.5) {
+        shape.y+=sin(t*1.8+shape.x*3.0+shape.z*2.0)*0.012;
+      }
+      vec3 p=rotate(shape); vNormal=rotate(normal); vColor=color;
       float w=4.8-p.z;
       gl_Position=vec4(p.x*2.55*zoom/aspect,p.y*2.55*zoom,-p.z*.45,w);
     }`;
@@ -204,18 +225,23 @@ export function createRenderer(canvas) {
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,3,gl.FLOAT,false,36,offset);
   }
   const rotation=gl.getUniformLocation(program,'rotation'), aspect=gl.getUniformLocation(program,'aspect'), zoom=gl.getUniformLocation(program,'zoom');
+  const motion=gl.getUniformLocation(program,'motion');
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0,0,0,0);
   let count=0;
   return {
     setModel(mesh) { gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW); count=mesh.length/9; },
-    dispose() { gl.deleteBuffer(buffer); gl.deleteProgram(program); },
-    draw(yaw,pitch,scale=1) {
+    dispose() {
+      gl.deleteBuffer(buffer); gl.deleteProgram(program);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    },
+    draw(yaw,pitch,scale=1,time=0,mode=0) {
       const dpr=Math.min(devicePixelRatio||1,2);
       const w=Math.max(1,Math.round(canvas.clientWidth*dpr)), h=Math.max(1,Math.round(canvas.clientHeight*dpr));
       if (canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
       gl.viewport(0,0,w,h); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(rotation,yaw,pitch); gl.uniform1f(aspect,w/h); gl.uniform1f(zoom,scale);
+      gl.uniform2f(motion,time,mode);
       gl.drawArrays(gl.TRIANGLES,0,count);
     }
   };

@@ -8,18 +8,30 @@ export function makeMarine(id) {
   function surface(rows,cols,fn,color) {
     const grid=[];
     for(let i=0;i<=rows;i++) { const row=[];for(let j=0;j<=cols;j++) {
-      const [p,n]=fn(i/rows,j/cols); row.push([p,n,color]);
+      const [p,n,c]=fn(i/rows,j/cols); row.push([p,n,c??color]);
     } grid.push(row); }
     for(let i=0;i<rows;i++) for(let j=0;j<cols;j++) {
       tri(grid[i][j],grid[i+1][j],grid[i][j+1]);tri(grid[i][j+1],grid[i+1][j],grid[i+1][j+1]);
     }
   }
-  function oval(center,scale,color) {
+  function oval(center,scale,color,paint=null) {
     const small=Math.max(...scale)<.08;
-    surface(small?5:18,small?8:28,(u,v)=>{
+    surface(small?5:paint?48:18,small?8:paint?72:28,(u,v)=>{
       const a=(u-.5)*Math.PI,b=v*2*Math.PI,n=[Math.cos(a)*Math.cos(b),Math.sin(a),Math.cos(a)*Math.sin(b)];
-      return [n.map((x,k)=>center[k]+x*scale[k]),norm(n.map((x,k)=>x/scale[k]))];
+      const p=n.map((x,k)=>center[k]+x*scale[k]);
+      return [p,norm(n.map((x,k)=>x/scale[k])),paint?.(n,p)];
     },color);
+  }
+  const tint=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,t)));
+  function shellPaint(n,p) {
+    let first=Infinity,second=Infinity;
+    for(let row=-3;row<=3;row++) for(let col=-3;col<=3;col++) {
+      const dx=p[0]-(col*.30+(row%2)*.15), dz=p[2]-(row*.27);
+      const d=dx*dx+dz*dz*.82;
+      if(d<first) { second=first; first=d; } else if(d<second) second=d;
+    }
+    const seam=Math.min(1,Math.max(0,(second-first)*95));
+    return tint([.22,.25,.13],tint(green,gold,.28+.15*n[1]),seam);
   }
   function tube(points,radii,color) {
     for(let i=0;i<points.length-1;i++) {
@@ -39,32 +51,51 @@ export function makeMarine(id) {
     const c=id==='manta'?dark:blue;
     oval([0,0,0],[.39,.19,.70],c);
     for(const s of [-1,1]) {
-      surface(12,12,(u,v)=>{
+      surface(24,18,(u,v)=>{
         const x=s*(.18+u*1.25),z=(v-.5)*1.12*(1-u)-u*.27;
-        return [[x,.04-Math.sin(u*Math.PI)*.10,z],[0,1,0]];
+        return [[x,.04-Math.sin(u*Math.PI)*.10+Math.sin(v*Math.PI)*.055*(1-u),z],
+          norm([s*.12,1,(v-.5)*.30]),tint(c,light,Math.max(0,.17-v*.4)*(1-u))];
       },c);
+      surface(24,18,(u,v)=>{
+        const x=s*(.18+u*1.25),z=(v-.5)*1.12*(1-u)-u*.27;
+        return [[x,.04-Math.sin(u*Math.PI)*.10-Math.sin(v*Math.PI)*.045*(1-u),z],
+          [s*.1,-1,0]];
+      },light);
       tube([[s*.22,0,.54],[s*.30,.02,.82],[s*.25,.03,.94]],[.10,.075,.025],light);
     }
     tube([[0,0,-.53],[0,-.02,-.95],[.06,-.06,-1.47]],[.09,.045,.008],c);
   } else if(['green-turtle','hawksbill'].includes(id)) {
     oval([0,0,0],[.68,.29,.85],id==='hawksbill'?gold:green);
-    oval([0,.16,0],[.61,.27,.78],green);
+    oval([0,.16,0],[.61,.27,.78],green,shellPaint);
     oval([0,.05,.91],[.23,.20,.34],gold);
     for(const s of [-1,1]) {
       oval([s*.80,-.05,.27],[.53,.10,.24],green);
       oval([s*.56,-.07,-.65],[.30,.09,.18],green);
       oval([s*.15,.12,1.14],[.045,.045,.045],dark);
     }
-    for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++)
-      oval([i*.28,.39-Math.abs(i)*.05-Math.abs(j)*.05,j*.34],[.15,.025,.19],gold);
   } else if(['whale-shark','humphead-wrasse','clownfish','dugong','marine-iguana'].includes(id)) {
     const shark=id==='whale-shark', dug=id==='dugong', ig=id==='marine-iguana';
     const c=shark?blue:dug?[.56,.53,.45]:ig?dark:id==='clownfish'?[.91,.40,.12]:green;
     const height=shark?.30:dug?.42:ig?.29:.48;
-    oval([0,0,0],[.94,height,shark?.30:.35],c);
+    oval([0,0,0],[.94,height,shark?.30:.35],c,(n,p)=>{
+      const belly=tint(c,light,Math.max(0,-n[1])*.60);
+      if(id==='clownfish' && [-.55,0,.52].some(x=>Math.abs(p[0]-x)<.064)) return light;
+      return tint(belly,dark,Math.max(0,n[1])*.20);
+    });
     if(dug||ig) {
       oval([-.85,-.01,0],[.34,.25,.25],c);
       tube([[.72,0,0],[1.13,-.02,0],[1.47,-.12,0]],[.22,.13,.025],c);
+      if(dug) {
+        for(const s of [-1,1]) {
+          oval([1.20,-.04,s*.23],[.20,.055,.28],c);
+          oval([-1.07,-.11,s*.09],[.15,.12,.12],c);
+        }
+      } else {
+        for(const s of [-1,1]) for(let j=0;j<4;j++) {
+          const x=-.43+j*.29;
+          tube([[x,-.12,s*.19],[x+.12,-.24,s*.42],[x+.04,-.28,s*.52]],[.065,.04,.012],dark);
+        }
+      }
     } else {
       surface(12,12,(u,v)=>[[.78+u*.58,(v-.5)*u*.91,0],[0,0,1]],c);
       surface(8,8,(u,v)=>[[-.4+u*.7,height+Math.sin(u*Math.PI)*v*.30,0],[0,0,1]],c);
@@ -72,13 +103,18 @@ export function makeMarine(id) {
     for(const s of [-1,1]) {
       oval([-.27,-.14,s*.32],[.31,.10,.25],c);
       oval([-.74,.09,s*.23],[.055,.055,.045],dark);
+      oval([-.76,.11,s*.265],[.018,.018,.015],light);
+      if(!dug&&!ig) for(let j=0;j<3;j++) {
+        const x=-.53+j*.045;
+        tube([[x,.13,s*.30],[x+.025,-.02,s*.34],[x,-.13,s*.30]],[.008,.009,.006],dark);
+      }
     }
     if(id==='humphead-wrasse') oval([-.58,.32,0],[.28,.24,.25],green);
     if(shark) for(let i=0;i<10;i++) for(let j=0;j<3;j++) for(const s of [-1,1]) {
-      const x=-.70+i*.145,y=(j-1)*.13,z=s*.29*Math.sqrt(Math.max(.1,1-x*x));
-      oval([x,y,z],[.025,.025,.025],light);
+      const x=-.70+i*.145,y=(j-1)*.13;
+      const z=s*.30*Math.sqrt(Math.max(.01,1-(x/.94)**2-(y/.30)**2));
+      oval([x,y,z],[.026,.019,.008],light);
     }
-    if(id==='clownfish') for(const x of [-.52,.02,.52]) oval([x,0,0],[.065,height*.94,.34],light);
     if(ig) for(let i=0;i<9;i++) {
       const x=-.65+i*.18; tube([[x,.20,0],[x+.04,.43,0]],[.075,.008],dark);
     }
@@ -87,6 +123,10 @@ export function makeMarine(id) {
     for(let i=0;i<8;i++) {
       const a=i*Math.PI/4, c=Math.cos(a),s=Math.sin(a);
       tube([[c*.18,.08,s*.18],[c*.53,-.16,s*.53],[c*.91,-.24,s*.91],[c*1.18,-.12,s*1.18]],[.15,.12,.075,.015],gold);
+      for(let j=0;j<4;j++) {
+        const r=.40+j*.16;
+        oval([c*r,-.24,s*r],[.052,.035,.052],light);
+      }
     }
     oval([-.19,.20,.28],[.075,.075,.075],dark);oval([.19,.20,.28],[.075,.075,.075],dark);
   } else if(id==='giant-clam') {
@@ -108,6 +148,7 @@ export function makeMarine(id) {
         const z=-.34+i*.20;
         tube([[s*.42,0,z],[s*.79,-.05,z-.11],[s*1.03,-.22,z-.20]],[.075,.055,.02],green);
       }
+      oval([s*.95,-.18,-.53],[.18,.055,.12],green);
       tube([[s*.42,.06,.28],[s*.73,.10,.58],[s*.79,.12,.76]],[.12,.10,.09],gold);
       oval([s*.79,.13,.78],[.17,.12,.22],gold);
     }
