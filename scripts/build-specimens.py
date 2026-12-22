@@ -405,19 +405,38 @@ def coral(m, kind):
         bend=Vector((rng.uniform(-.12,.12),rng.uniform(-.10,.10),.02))*length
         r=(radius*(1.45 if elk else 1),radius*(.50 if elk else 1))
         color=lambda p,u,v: mix(rgb("#8c684c"),rgb("#d4a479"),.34+.53*u+.08*math.sin(v*TAU*5))
-        m.tube([start,start+d*length*.5+bend,end],[r,(r[0]*.88,r[1]*.88),
-               (r[0]*.66,r[1]*.66)],color,1,steps=18,sides=14,ref=(0,1,0) if elk else (0,0,1))
-        # Small radial corallites follow each branch surface.
-        axis=d.cross(Vector((0,1,0))).normalized()
-        other=d.cross(axis).normalized()
-        for j in range(3):
-            t=(j+.4)/3
+        path=[start,start+d*length*.5+bend,end-d*radius*.16,end+d*radius*.38]
+        radii=[r,(r[0]*.88,r[1]*.88),(r[0]*.68,r[1]*.68),(.002,.002)]
+        ref=Vector((0,1,0) if elk else (0,0,1))
+        m.tube(path,radii,color,1,steps=24,sides=16,ref=ref)
+        # Recessed corallite rims follow the curved, elliptical branch surface.
+        points=[Vector(p) for p in path]
+        widths=[Vector(p) for p in radii]
+        for j in range(2):
+            t=.18+j*.30
+            center=cat(points,t)
+            tangent=(cat(points,t+.001)-cat(points,t-.001)).normalized()
+            axis=tangent.cross(ref)
+            if axis.length<.01: axis=tangent.cross(Vector((0,1,0)))
+            axis.normalize()
+            other=tangent.cross(axis).normalized()
+            width=cat(widths,t)
             for k in range(3):
                 a=k*TAU/3+j*1.7
-                n=axis*math.cos(a)+other*math.sin(a)
-                p=start+d*length*t+n*radius*.85
-                m.tube([p,p+n*radius*.25+d*radius*.24,p+n*radius*.36+d*radius*.40],
-                       [radius*.20,radius*.17,radius*.09],rgb("#c7a077"),1,steps=3,sides=5)
+                ca,sa=math.cos(a),math.sin(a)
+                p=center+axis*width.x*ca+other*width.y*sa
+                n=(axis*(ca/width.x)+other*(sa/width.y)).normalized()
+                e=n.cross(tangent).normalized()
+                f=n.cross(e).normalized()
+                size=radius*.22
+                def rim(u,v):
+                    a,b=TAU*u,TAU*v
+                    radial=e*math.cos(a)+f*math.sin(a)
+                    return p+radial*(size*(1+.24*math.cos(b)))+n*(size*(.20+.24*math.sin(b)))
+                m.surface(9,6,rim,rgb("#c7a077"),1)
+                def pit(u,v):
+                    return p+(e*math.cos(TAU*v)+f*math.sin(TAU*v))*size*u*.80+n*.001
+                m.surface(2,9,pit,rgb("#826044"),1)
         if depth:
             for k in (-1,1):
                 nd=d+Vector((k*rng.uniform(.45,.78),rng.uniform(-.30,.30) if elk else rng.uniform(-.75,.75),.20))
