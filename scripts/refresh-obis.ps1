@@ -1,7 +1,14 @@
+param([string[]]$RegionIds = @())
 # Refresh the small, attributed OBIS samples used when the live service is unavailable.
 $ErrorActionPreference = 'Stop'
 $regions = node --input-type=module -e "import {regions} from './src/data/regions.js'; console.log(JSON.stringify(regions.map(({id,bounds})=>({id,bounds}))))" | ConvertFrom-Json
+$path=Join-Path (Get-Location) 'src/data/obis-samples.json'
 $output = @{}
+if ($RegionIds.Count -and (Test-Path -LiteralPath $path)) {
+  $existing=Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+  foreach ($property in $existing.PSObject.Properties) { $output[$property.Name]=$property.Value }
+}
+if ($RegionIds.Count) { $regions=@($regions | Where-Object { $_.id -in $RegionIds }) }
 foreach ($region in $regions) {
   $b=$region.bounds
   $polygon="POLYGON (($($b[0]) $($b[1]),$($b[2]) $($b[1]),$($b[2]) $($b[3]),$($b[0]) $($b[3]),$($b[0]) $($b[1])))"
@@ -23,8 +30,7 @@ foreach ($region in $regions) {
     }
     if ($records.Count -ge 8) { break }
   }
-  $output[$region.id]=@{ retrieved=(Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'); records=$records }
+  $output[$region.id]=@{ records=$records }
 }
-$path=Join-Path (Get-Location) 'src/data/obis-samples.json'
 [IO.File]::WriteAllText($path,($output | ConvertTo-Json -Depth 8),[Text.UTF8Encoding]::new($false))
 Write-Output 'Updated attributed OBIS samples.'

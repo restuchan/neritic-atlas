@@ -958,5 +958,248 @@
                                    }
                                ],
                    "retrieved":  "2026-12-22"
-               }
+               },
+  "banda-islands": {
+    "records": [
+      {
+        "name": "Gonodactylellus viridis",
+        "dataset": "OBIS dataset c04414fb-9ac0-42d2-be21-f0754f416e04",
+        "date": null,
+        "id": "0649e7c8-429d-46f4-b5d0-3c093f91fb1a",
+        "lon": 129.9,
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "lat": -4.6,
+        "datasetId": "c04414fb-9ac0-42d2-be21-f0754f416e04"
+      },
+      {
+        "name": "Eviota nigriventris",
+        "dataset": "OBIS dataset d6af0fac-8a21-4d77-8872-f10d471fc0cf",
+        "date": "2012-10-07",
+        "id": "06e486c8-7e9e-b68d-7546-8e49cf17d4f8",
+        "lon": 129.9,
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "lat": -4.5,
+        "datasetId": "d6af0fac-8a21-4d77-8872-f10d471fc0cf"
+      },
+      {
+        "name": "Platydoris sanguinea",
+        "dataset": "OBIS dataset aa16d305-d413-4c4a-90be-b1ec3298d58d",
+        "date": "1993-11-15",
+        "id": "07825838-6941-9fcc-8b2e-54e8f8ff4efc",
+        "lon": 130,
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "lat": -4.6,
+        "datasetId": "aa16d305-d413-4c4a-90be-b1ec3298d58d"
+      },
+      {
+        "name": "Gymnothorax flavimarginatus",
+        "dataset": "iNaturalist research-grade observations",
+        "date": "2013-12-12T01:28:00+07:00",
+        "id": "081763ba-8473-4740-9aeb-19443908a224",
+        "lon": 129.9,
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "lat": -4.5,
+        "datasetId": "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a"
+      },
+      {
+        "name": "Chromis ternatensis",
+        "dataset": "iNaturalist research-grade observations",
+        "date": "2022-07-26T08:55:00+07:00",
+        "id": "08c1b12a-7d0a-4a2a-9f7e-736b0c8b0fa1",
+        "lon": 129.9,
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "lat": -4.5,
+        "datasetId": "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a"
+      },
+      {
+        "name": "Ecsenius trilineatus",
+        "dataset": "Bishop Museum Fish Specimens",
+        "date": "1990-10-26",
+        "id": "09d92677-bb5d-4323-a61d-69b7d2f9db87",
+        "lon": 129.8,
+        "license": "http://creativecommons.org/publicdomain/zero/1.0",
+        "lat": -4.5,
+        "datasetId": "10b213e6-a9c4-459e-a40c-ef9edc461b97"
+      },
+      {
+        "name": "Egretta sacra",
+        "dataset": "iNaturalist research-grade observations",
+        "date": "2025-09-13T14:58:00+07:00",
+        "id": "0a2ea9f7-7ec4-4afd-9fb7-b441d7c24fc3",
+        "lon": 129.9,
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "lat": -4.5,
+        "datasetId": "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a"
+      },
+      {
+        "name": "Coelophrys brevipes",
+        "dataset": "OBIS dataset d6af0fac-8a21-4d77-8872-f10d471fc0cf",
+        "date": "1975-05-13",
+        "id": "124487a8-0e28-1b73-d435-fcd30dd02dd4",
+        "lon": 129.9,
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "lat": -4.8,
+        "datasetId": "d6af0fac-8a21-4d77-8872-f10d471fc0cf"
+      }
+    ]
+  },
+  "new-caledonia": {
+    "records": [
+      {
+        "name": "Thalassoma hardwicke",
+        "dataset": "iNaturalist research-grade observations",
+        "date": "2025-08-17T12:53:00+07:00",
+        "id": "0001faaf-323c-4346-8a81-849e593f7e9c",
+        "lon": 167.4,
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "lat": -22.7,
+        "datasetId": "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a"
+      },
+      {
+        "name": "Dascyllus aruanus",
+        "dataset": "OBIS dataset c04414fb-9ac0-42d2-be21-f0754f416e04",
+        "date": null,
+        "id": "00245d84-9423-4a59-be11-d98050310d59",
+        "lon": 165.9,
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "lat": -21.9,
+        "datasetId": "c04414fb-9ac0-42d2-be21-f0754f416e04"
+      }
+    ]
+  },
+  "papahanaumokuakea": {
+    "records": [
+      {
+        "name": "Lutjanus kasmira",
+        "dataset": "NOAA Pacific Islands Fisheries Science Center, Ecosystem Sciences Division, National Coral Reef Monitoring Program: Stratified random surveys (StRS) of reef fish in the U.S. Pacific Islands",
+        "date": "2014-08-19T19:00:00Z",
+        "id": "00000db8-5f75-483a-9175-56383a4e97ed",
+        "lon": -177.3,
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "lat": 28.2,
+        "datasetId": "2ae2a2bd-8412-405b-8a9f-b71adc41d4c5"
+      },
+      {
+        "name": "Bodianus albotaeniatus",
+        "dataset": "NOAA Pacific Islands Fisheries Science Center, Ecosystem Sciences Division, National Coral Reef Monitoring Program: Stratified random surveys (StRS) of reef fish in the U.S. Pacific Islands",
+        "date": "2010-09-18T19:00:00Z",
+        "id": "000023fe-6421-47e5-abd7-bf4968f06c2b",
+        "lon": -178.3,
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "lat": 28.4,
+        "datasetId": "2ae2a2bd-8412-405b-8a9f-b71adc41d4c5"
+      },
+      {
+        "name": "Thalassoma ballieui",
+        "dataset": "NOAA Pacific Islands Fisheries Science Center, Ecosystem Science Division Coral Reef Ecosystem Program, Rapid Ecological Assessments of Fish Belt Transect Surveys (BLT) at Coral Reef Sites across the Pacific Ocean from 2000 to 2009",
+        "date": "2004-09-29T20:00:00Z",
+        "id": "0001f26e-65e3-4d08-9799-3f7ebc31a938",
+        "lon": -176,
+        "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "lat": 27.8,
+        "datasetId": "a54a77db-7b42-4101-8d71-1adec3dd4ed5"
+      },
+      {
+        "name": "Chlorurus perspicillatus",
+        "dataset": "Pacific Reef Assessment and Monitoring Program: Rapid Ecological Assessments of Fish Large-Area Stationary Point Count Surveys (SPC) at Coral Reef Sites across the Pacific Ocean from 2000 to 2007",
+        "date": "2000-09-27T20:00:00Z",
+        "id": "00021669-bb1e-4558-a64e-26c1cff37726",
+        "lon": -175.9,
+        "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "lat": 27.9,
+        "datasetId": "36693923-2abf-4237-8154-8016f32844a0"
+      },
+      {
+        "name": "Oxycheilinus bimaculatus",
+        "dataset": "NOAA Pacific Islands Fisheries Science Center, Ecosystem Sciences Division, National Coral Reef Monitoring Program: Stratified random surveys (StRS) of reef fish in the U.S. Pacific Islands",
+        "date": "2016-09-10T20:00:00Z",
+        "id": "0002b556-6c55-4848-a075-62a42cfedbc3",
+        "lon": -175.7,
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "lat": 27.9,
+        "datasetId": "2ae2a2bd-8412-405b-8a9f-b71adc41d4c5"
+      },
+      {
+        "name": "Ctenochaetus strigosus",
+        "dataset": "NOAA Pacific Islands Fisheries Science Center, Ecosystem Science Division Coral Reef Ecosystem Program, Rapid Ecological Assessments of Fish Belt Transect Surveys (BLT) at Coral Reef Sites across the Pacific Ocean from 2000 to 2009",
+        "date": "2005-09-30T19:00:00Z",
+        "id": "0002e16d-013b-4ba9-b8d0-73376ba4198d",
+        "lon": -178.3,
+        "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "lat": 28.4,
+        "datasetId": "a54a77db-7b42-4101-8d71-1adec3dd4ed5"
+      },
+      {
+        "name": "Acanthurus leucopareius",
+        "dataset": "NOAA Pacific Islands Fisheries Science Center, Ecosystem Sciences Division, National Coral Reef Monitoring Program: Stratified random surveys (StRS) of reef fish in the U.S. Pacific Islands",
+        "date": "2010-09-18T19:00:00Z",
+        "id": "00049d73-b58c-4de9-ac05-21df6e37a257",
+        "lon": -178.3,
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "lat": 28.4,
+        "datasetId": "2ae2a2bd-8412-405b-8a9f-b71adc41d4c5"
+      },
+      {
+        "name": "Labroides phthirophagus",
+        "dataset": "NOAA Pacific Islands Fisheries Science Center, Ecosystem Science Division Coral Reef Ecosystem Program, Rapid Ecological Assessments of Fish Belt Transect Surveys (BLT) at Coral Reef Sites across the Pacific Ocean from 2000 to 2009",
+        "date": "2006-09-18T19:00:00Z",
+        "id": "0004b01e-4118-4d71-a162-5347ca37caec",
+        "lon": -178.4,
+        "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "lat": 28.4,
+        "datasetId": "a54a77db-7b42-4101-8d71-1adec3dd4ed5"
+      }
+    ]
+  },
+  "malpelo": {
+    "records": [
+      {
+        "name": "Sula granti",
+        "dataset": "iNaturalist research-grade observations",
+        "date": "2024-10-10T20:55:22+07:00",
+        "id": "03147905-69ad-41c0-b134-835e57b6bac3",
+        "lon": -81.3,
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "lat": 4.1,
+        "datasetId": "eaea291a-1e1d-4382-b86f-ac3cc15b8d5a"
+      },
+      {
+        "name": "Physeter macrocephalus",
+        "dataset": "Historical distribution of whales shown by logbook records 1785-1913",
+        "date": "1785/1913",
+        "id": "0446cdf3-babb-4915-93a7-29d5b2111e42",
+        "lon": -81.6,
+        "license": "http://creativecommons.org/licenses/by/4.0/",
+        "lat": 3.5,
+        "datasetId": "a9848680-b804-455a-b6b5-2c5c1d0dbcde"
+      },
+      {
+        "name": "Acanthemblemaria stephensi",
+        "dataset": "OBIS dataset d6af0fac-8a21-4d77-8872-f10d471fc0cf",
+        "date": "1972-02-29",
+        "id": "0497d9bd-8da1-2f77-9e8e-0958d4643fa7",
+        "lon": -82,
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "lat": 4,
+        "datasetId": "d6af0fac-8a21-4d77-8872-f10d471fc0cf"
+      }
+    ]
+  },
+  "cocos-island": {
+    "records": [
+      {
+        "name": "Aniculus elegans",
+        "dataset": "Searcher",
+        "date": "1972-04-02",
+        "id": "00171d7b-e91d-4edb-acce-47b4013b1c9b",
+        "lon": -87.1,
+        "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+        "lat": 5.6,
+        "datasetId": "c75b90ba-26f1-4df8-a2c3-ea9bc6ef351e"
+      }
+    ]
+  },
+  "sanganeb": {
+    "records": []
+  }
 }

@@ -1,4 +1,5 @@
 import { extendedRegions } from './extended-regions.js';
+import { museumRegions } from './museum-regions.js';
 // These are broad editorial study areas, not legal boundaries.
 export const regions = [
   {
@@ -41,5 +42,6 @@ export const regions = [
       'Terumbu Karibia mencakup karang tanduk rusa dan tanduk elk yang membentuk tempat berlindung bagi biota terumbu.'],
     source:'https://www.fisheries.noaa.gov/species/staghorn-coral'
   },
-  ...extendedRegions
+  ...extendedRegions,
+  ...museumRegions
 ];
