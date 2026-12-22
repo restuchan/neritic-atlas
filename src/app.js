@@ -261,7 +261,12 @@ document.addEventListener('click',e=>{
   if ((b.dataset.recordPoint!==undefined||b.dataset.recordSelect!==undefined) && recordView) {
     const attr=b.dataset.recordPoint!==undefined?'data-record-point':'data-record-select';
     recordView.active=Number(b.dataset.recordPoint??b.dataset.recordSelect);
-    renderRecords(); document.querySelector('['+attr+'="'+recordView.active+'"]')?.focus();
+    renderRecords();
+    if (attr==='data-record-select') {
+      const point=document.querySelector('[data-record-point="'+recordView.active+'"]');
+      if (point) { point.focus({preventScroll:true}); point.scrollIntoView({block:'center'}); }
+      else document.querySelector('['+attr+'="'+recordView.active+'"]')?.focus();
+    } else document.querySelector('['+attr+'="'+recordView.active+'"]')?.focus();
   }
   if (b.dataset.guide!==undefined) {
     const s=species.find(x=>x.id===getRoute().pathname.split('/')[2]);
