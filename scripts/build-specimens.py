@@ -93,14 +93,50 @@ class Mesh:
             return p + axis*(max(.001,r.x)*math.cos(TAU*v)) + other*(max(.001,r.y)*math.sin(TAU*v))
         self.surface(steps, sides, point, color, mat)
 
-    def body(self, sections, color, rows=110, cols=64):
+    def body(self, sections, color, rows=110, cols=64, relief=None):
         # Each section is x, center height, lateral radius, vertical radius.
         s = [Vector(x) for x in sections]
         def point(u, v):
             x,z,ry,rz = cat(s,u)
             a = TAU*v
-            return Vector((x, max(.001,ry)*math.cos(a), z+max(.001,rz)*math.sin(a)))
+            d=relief(u,v) if relief else 0
+            return Vector((x, max(.001,ry+d)*math.cos(a), z+max(.001,rz+d)*math.sin(a)))
         self.surface(rows, cols, point, color)
+
+def scale_relief(u,v):
+    # Staggered, overlapping scale margins. Fade around the head and peduncle.
+    row=math.floor(v*28)
+    x=(u*42+(.5 if row%2 else 0))%1-.5
+    y=(v*28)%1
+    arc=y+.33*x*x
+    edge=math.exp(-((arc-.76)/.13)**2)
+    fade=smooth(.12,.28,u)*(1-smooth(.86,.98,u))
+    return edge*fade*(1-.65*abs(math.sin(TAU*v))**4)
+
+def fin_sheet(m, points, widths, width_axis, thickness, color, rays=10, mat=0, edge_sweep=0):
+    # A closed, thin membrane with a curved centreline and radial fin rays.
+    pts=[Vector(p) for p in points]
+    ws=[Vector((w,0)) for w in widths]
+    guide=Vector(width_axis).normalized()
+    def frame(u):
+        p=cat(pts,u)
+        tangent=(cat(pts,min(1,u+.001))-cat(pts,max(0,u-.001))).normalized()
+        width=(guide-tangent*guide.dot(tangent)).normalized()
+        return p,width,tangent.cross(width).normalized()
+    def point(u,v):
+        p,w,n=frame(u)
+        a=TAU*v
+        across=math.cos(a)
+        ray=.5+.5*math.cos(TAU*(across+1)*rays/2)
+        thick=thickness*max(.002,math.sin(math.pi*(.12+.88*u)))**.7
+        tangent=w.cross(n)
+        return p+w*(max(.001,cat(ws,u).x)*across)+n*(thick*math.sin(a)*(.93+.07*ray))+tangent*(edge_sweep*u**4*(1-across*across))
+    def tint(p,u,v):
+        across=math.cos(TAU*v)
+        ray=.5+.5*math.cos(TAU*(across+1)*rays/2)
+        c=color(p,u,v) if callable(color) else color
+        return shade(c,.92+.08*ray)
+    m.surface(38,max(48,rays*8),point,tint,mat)
 
 def skin(dorsal, belly, variation=.035):
     a,b = rgb(dorsal),rgb(belly)
@@ -112,10 +148,9 @@ def skin(dorsal, belly, variation=.035):
 
 def eyes(m, x, y, z, size=.085, iris="#c5a35a"):
     for side in (-1,1):
-        m.oval((x,side*y,z),(size*.95,size*.45,size),rgb("#34302b"),2,rows=12,cols=20)
-        m.oval((x-.008,side*(y+size*.34),z),(size*.63,size*.20,size*.69),rgb(iris),2,rows=12,cols=20)
-        m.oval((x-.013,side*(y+size*.49),z),(size*.34,size*.15,size*.48),rgb("#111a1b"),2,rows=12,cols=20)
-        m.oval((x-size*.24,side*(y+size*.62),z+size*.28),(size*.13,size*.10,size*.13),rgb("#e4e8df"),2,rows=8,cols=12)
+        m.oval((x,side*y,z),(size*1.08,size*.23,size*.95),rgb("#4b4938"),0,rows=14,cols=24)
+        m.oval((x,side*(y+size*.15),z),(size*.83,size*.22,size*.79),rgb(iris),2,rows=16,cols=24)
+        m.oval((x-size*.10,side*(y+size*.31),z),(size*.43,size*.16,size*.59),rgb("#101719"),2,rows=16,cols=24)
 
 def fish(m, kind):
     if kind == "whale-shark":
@@ -137,20 +172,20 @@ def fish(m, kind):
             return mix(col,rgb("#c6c8aa"),max(spot*.86,stripe)*smooth(-.12,.10,z))
         m.body(sections,color,180,112)
         fin=rgb("#526873")
-        eyes(m,-1.19,.51,.09,.055)
+        eyes(m,-1.19,.56,.09,.047)
         for side in (-1,1):
             for i in range(5):
                 x=-.94+i*.09
                 m.tube([(x,side*.49,.19),(x+.018,side*.52,.02),(x+.04,side*.46,-.14)],
                        [.012,.014,.005],rgb("#344750"),steps=12,sides=7)
-            m.tube([(-.72,side*.34,-.10),(-.34,side*.70,-.20),(.13,side*1.0,-.29)],
-                   [(.23,.10),(.19,.07),(.009,.009)],fin,steps=22)
-        m.tube([(-.25,0,.29),(-.03,0,.57),(.25,0,.83),(.39,0,.85)],
-               [(.30,.09),(.23,.07),(.09,.04),(.009,.009)],fin,ref=(0,1,0))
-        m.tube([(1.13,0,0),(1.38,0,.19),(1.55,0,.54),(1.68,0,.69)],
-               [(.12,.07),(.16,.07),(.09,.04),(.006,.006)],fin,ref=(0,1,0))
-        m.tube([(1.15,0,0),(1.35,0,-.15),(1.50,0,-.36)],
-               [(.11,.07),(.12,.06),(.005,.005)],fin,ref=(0,1,0))
+            fin_sheet(m,[(-.67,side*.32,-.10),(-.29,side*.70,-.20),(.18,side*1.02,-.29)],
+                      [.24,.23,.012],(1,0,.2),.065,fin,12)
+        fin_sheet(m,[(-.19,0,.30),(.02,0,.57),(.35,0,.85)],
+                  [.32,.22,.008],(1,0,0),.065,fin,13)
+        fin_sheet(m,[(1.14,0,0),(1.38,0,.24),(1.68,0,.69)],
+                  [.10,.16,.006],(1,0,-.3),.045,fin,12)
+        fin_sheet(m,[(1.16,0,0),(1.34,0,-.16),(1.50,0,-.36)],
+                  [.08,.13,.006],(1,0,.3),.04,fin,9)
     else:
         clown=kind=="clownfish"
         c=rgb("#d98132" if clown else "#497c6c")
@@ -163,13 +198,18 @@ def fish(m, kind):
                     if d < .16:
                         col=mix(rgb("#3b3028"),rgb("#e9dfbd"),1-smooth(.085,.13,d))
             else:
-                line=abs(math.sin(p.x*27 + 2*math.sin(p.z*13)))
-                col=shade(col,.88+.12*line)
-            return col
+                line=abs(math.sin(p.x*29+3*math.sin(p.z*14)+2*math.sin(p.y*18)))
+                col=mix(col,rgb("#438d85"),(1-smooth(.04,.22,line))*.45)
+            return shade(col,.93+.07*scale_relief(u,v))
         h=.55 if clown else .49
-        m.body([(-1.20,0,.015,.02),(-1.08,.03,.27,h*.68),(-.75,.02,.42,h if clown else h*1.40),
-                (-.15,0,.43,h*.94),(.44,0,.30,h*.67),(.86,0,.13,.21),(1.02,0,.08,.14)],color)
-        eyes(m,-.88,.35,.15,.105 if clown else .11)
+        sections=[(-1.20,0,.015,.02),(-1.08,.03,.27,h*.68),(-.75,.02,.42,h if clown else h*1.40),
+                  (-.15,0,.43,h*.94),(.44,0,.30,h*.67),(.86,0,.13,.21),(1.02,0,.08,.14)]
+        if not clown:
+            sections=[(-1.22,0,.03,.04),(-1.10,.04,.26,.39),(-.86,.10,.39,.72),
+                      (-.62,.10,.43,.74),(-.18,.02,.44,.49),(.44,0,.30,.32),
+                      (.86,0,.13,.21),(1.02,0,.08,.14)]
+        m.body(sections,color,240,144,lambda u,v:.0025*scale_relief(u,v))
+        eyes(m,-.88,.365,.15,.067 if clown else .080)
         if not clown:
             m.oval((-1.04,0,-.08),(.18,.25,.13),rgb("#77917a"))
             for side in (-1,1):
@@ -178,59 +218,92 @@ def fish(m, kind):
                     m.tube([(-1.09,side*.23,z),(-.88,side*.38,z+.04),
                             (-.66,side*.42,z-.02),(-.47,side*.39,z+.03)],
                            [.008,.011,.009,.003],rgb("#476c65"),steps=18,sides=6)
+        def fin_color(p,u,v):
+            if not clown: return c
+            edge=max(smooth(.79,.93,u),smooth(.88,.99,abs(math.cos(TAU*v)))*smooth(.20,.65,u))
+            return mix(c,rgb("#40382e"),edge*.88)
         for side in (-1,1):
-            m.tube([(-.48,side*.34,-.04),(-.17,side*.59,-.18),(.17,side*.70,-.23)],
-                   [(.18,.085),(.22,.06),(.015,.015)],c)
-        m.tube([(-.64,0,h*.69),(-.20,0,h+(.11 if clown else .20)),(.32,0,h*.82),(.69,0,h*.42)],
-               [(.20,.045),(.25,.035),(.18,.03),(.025,.018)],c,ref=(0,1,0))
+            fin_sheet(m,[(-.48,side*.34,-.04),(-.20,side*.59,-.14),(.18,side*.76,-.22)],
+                      [.14,.23,.025],(1,0,.25),.045,fin_color,12,edge_sweep=.025)
+            m.tube([(-.63,side*.407,.27),(-.57,side*.431,.07),(-.59,side*.409,-.18)],
+                   [.006,.012,.004],shade(c,.55),steps=20,sides=7)
+            m.tube([(-1.18,side*.12,-.07),(-1.11,side*.25,-.09),(-1.04,side*.30,-.10)],
+                   [.006,.009,.003],shade(c,.48),steps=14,sides=7)
+        fin_sheet(m,[(-.16,0,h*.70),(-.05,0,h+(.03 if clown else .13)),(.29,0,h+(.09 if clown else .22))],
+                  [.70,.45,.008],(1,0,0),.042,fin_color,22)
+        fin_sheet(m,[(.30,0,-h*.55),(.43,0,-h*.78),(.56,0,-h*.88)],
+                  [.23,.17,.015],(1,0,0),.035,c,9)
         if clown:
-            m.tube([(.91,0,0),(1.10,0,0),(1.30,0,0),(1.38,0,0)],
-                   [(.10,.065),(.28,.055),(.33,.035),(.02,.015)],c,ref=(0,1,0))
+            fin_sheet(m,[(.91,0,0),(1.16,0,0),(1.38,0,0)],
+                      [.09,.29,.26],(0,0,1),.045,fin_color,14,edge_sweep=.065)
         else:
             for side in (-1,1):
-                m.tube([(.91,0,0),(1.17,0,side*.18),(1.40,0,side*.40)],
-                       [(.09,.07),(.13,.055),(.018,.018)],c,ref=(0,1,0))
+                fin_sheet(m,[(.91,0,0),(1.18,0,side*.19),(1.43,0,side*.40)],
+                          [.10,.15,.008],(0,0,1),.038,c,9)
 
 def ray(m, reef):
-    dark=rgb("#33464a" if reef else "#26383f")
-    pale=rgb("#c3c6b5")
-    m.oval((-.24,0,.01),(.75,.42,.20),lambda p,u,v: mix(pale,dark,smooth(-.10,.04,p.z)))
+    dark=rgb("#33434a" if reef else "#26353c")
+    pale=rgb("#bfc7bc")
+    # One continuous disc blends the pectoral wings into the central body.
+    def disc(u,v):
+        q=2*u-1
+        a=abs(q)
+        chord=.81*(1-a**1.55)**.72+.008
+        z=.035-.12*math.sin(math.pi*a)
+        thick=.245*(1-a)**1.8+.018*(1-a)
+        ripple=1+.035*math.sin(q*86+2*math.cos(TAU*v))*a
+        return Vector((-.33+.78*a*a+chord*math.cos(TAU*v),1.80*q,
+                       z-thick*math.sin(TAU*v)*ripple))
+    def disc_color(p,u,v):
+        x,y,z=p
+        top=1-smooth(-.10,.10,math.sin(TAU*v))
+        col=mix(pale,dark,top)
+        # Shoulder markings and fine mottling follow the disc, not a separate sphere.
+        shoulder=1-smooth(.045,.15,abs(x+.73-.31*abs(y)))
+        shoulder*=1-smooth(.42,1.02,abs(y))
+        col=mix(col,rgb("#a6b2ae"),shoulder*top*(.55 if reef else .82))
+        grain=math.sin(74*x+13*y)*math.sin(83*y-9*x)
+        return shade(col,1+.035*grain)
+    m.surface(150,80,disc,disc_color)
     for side in (-1,1):
-        def wing(u,v):
-            span=u*1.65
-            chord=(1-u)**.68
-            a=TAU*v
-            return Vector((-.25+.67*u*u+.68*chord*math.cos(a),side*(.18+span),
-                           .03-.15*math.sin(math.pi*u)+.16*chord*math.sin(a)))
-        def wingcolor(p,u,v):
-            col=mix(pale,dark,smooth(-.20,.20,math.sin(TAU*v)))
-            # Pale shoulder markings distinguish the dorsal pattern.
-            mark=(1-smooth(.12,.28,abs(p.x+.56+.24*u)))*(1-smooth(.35,.67,u))
-            return mix(col,rgb("#aab6af"),mark*.68 if p.z>0 else 0)
-        m.surface(48,40,wing,wingcolor)
-        m.tube([(-.78,side*.22,0),(-1.02,side*.27,.02),(-1.14,side*.21,-.05)],
-               [(.12,.08),(.11,.065),(.025,.025)],pale,steps=22)
-        m.oval((-.70,side*.37,.045),(.064,.047,.060),rgb("#171f20"),2,rows=12,cols=18)
+        fin_sheet(m,[(-.79,side*.23,0),(-1.03,side*.28,.015),(-1.19,side*.22,-.07)],
+                  [.13,.12,.018],(0,1,0),.055,pale,5)
+        m.oval((-.75,side*.36,.19),(.045,.038,.038),rgb("#171f20"),2,rows=14,cols=20)
     m.oval((-.93,0,-.015),(.075,.28,.075),rgb("#454741"),1)
     m.tube([(.30,0,0),(.70,0,-.02),(1.22,.02,-.05),(1.80,.07,-.09)],
            [.11,.065,.026,.004],dark,steps=40)
-    m.tube([(.29,0,.08),(.44,0,.24),(.57,0,.23)],[.12,.09,.01],dark,ref=(0,1,0))
+    fin_sheet(m,[(.29,0,.07),(.41,0,.17),(.55,0,.25)],[.12,.09,.008],(1,0,0),.04,dark,5)
+
+SCUTES=[(-.76+i*.38,0) for i in range(5)]
+SCUTES += [(-.68+i*.45,side*.35) for side in (-1,1) for i in range(4)]
+SCUTES += [(.91*math.cos(i*TAU/24),.65*math.sin(i*TAU/24)) for i in range(24)]
+
+def scute_field(x,y):
+    ds=sorted(((x-cx)**2+(y-cy)**2,i) for i,(cx,cy) in enumerate(SCUTES))
+    d,i=ds[0]
+    seam=smooth(.0008,.010,ds[1][0]-d)
+    return seam,SCUTES[i],d
 
 def shell_pattern(p,u,v):
     x,y=p.x,p.y
-    # Five vertebral scutes and paired costal scutes, with marginal plates.
-    ds=[]
-    centers=[(-.76+i*.38,0) for i in range(5)]
-    centers += [(-.68+i*.45,side*.35) for side in (-1,1) for i in range(4)]
-    centers += [(.91*math.cos(i*TAU/24),.65*math.sin(i*TAU/24)) for i in range(24)]
-    for cx,cy in centers:
-        ds.append((x-cx)**2+(y-cy)**2)
-    ds.sort()
-    seam=smooth(.0015,.013,ds[1]-ds[0])
+    seam,(cx,cy),d=scute_field(x,y)
+    angle=math.atan2(y-cy,x-cx)
+    rays=.5+.5*math.cos(angle*23+math.sqrt(d)*13)
+    rings=.5+.5*math.cos(math.sqrt(d)*125+math.sin(angle*7))
     mott=.5+.25*math.sin(x*38+math.sin(y*23))+.25*math.cos(y*45-x*14)
-    rings=.5+.5*math.cos(math.sqrt(ds[0])*130)
-    col=mix(rgb("#51532e"),rgb("#a78a50"),.72*mott+.28*rings)
-    return mix(rgb("#34392a"),col,seam)
+    col=mix(rgb("#45482b"),rgb("#ae8851"),.38*mott+.34*rays+.28*rings)
+    return mix(rgb("#303326"),col,seam)
+
+def reptile_skin(p,u,v):
+    # Small, irregular polygonal scales with lighter sutures.
+    x=(p.x+.21*p.z)*23
+    y=(p.y+.73*p.z)*24
+    row=math.floor(y)
+    dx=(x+.5*(row%2))%1-.5
+    dy=y%1-.5
+    edge=smooth(.28,.49,max(abs(dx)*.88,abs(dy)*.85,abs(dx+dy)*.62))
+    variation=.5+.5*math.sin(math.floor(x)*17.1+row*41.7)
+    return mix(rgb("#62613c"),rgb("#9e8655"),.35*variation+.45*(1-edge))
 
 def turtle(m, hawksbill):
     skincol=rgb("#77784b" if not hawksbill else "#876b43")
@@ -240,35 +313,51 @@ def turtle(m, hawksbill):
         a=TAU*v
         x,y=.96*r*math.cos(a),.69*r*math.sin(a)
         z=.02+(.46 if hawksbill else .44)*math.cos(u*math.pi/2)
+        seam,_,_=scute_field(x,y)
+        z+=.009*seam
         if hawksbill:
-            z+=.014*math.cos(x*17)*math.sin(u*math.pi/2)
+            z+=.022*math.cos(x*17)*math.sin(u*math.pi/2)
+            y*=1-.11*smooth(.15,.95,x)
+            z+=.018*math.cos(TAU*x*8)*smooth(.57,.95,x)
         return Vector((x,y,z))
     m.surface(52,112,dome,shell_pattern,1)
     m.tube([(-.72,0,-.04),(-1.02,0,.03),(-1.23,0,.02)],
-           [(.20,.16),(.22,.18),(.17,.13)],skincol,steps=20)
-    m.oval((-1.24,0,.02),(.19,.18,.15),skincol)
+           [(.20,.16),(.22,.18),(.17,.13)],reptile_skin,steps=30,sides=32)
+    m.oval((-1.24,0,.02),(.19,.18,.15),reptile_skin,rows=48,cols=72)
     if hawksbill:
         m.tube([(-1.32,0,.02),(-1.46,0,.00),(-1.49,0,-.06)],
                [(.11,.09),(.065,.065),(.008,.008)],rgb("#ae925f"),steps=16)
-    eyes(m,-1.28,.15,.07,.055)
+    eyes(m,-1.28,.16,.07,.038)
     for side in (-1,1):
-        m.tube([(-.48,side*.46,-.04),(-.55,side*.88,-.07),(-.23,side*1.32,-.16),(.17,side*1.54,-.20)],
-               [(.17,.11),(.28,.10),(.20,.07),(.025,.02)],skincol,steps=34)
-        m.tube([(.54,side*.39,-.09),(.77,side*.68,-.12),(.92,side*.87,-.19)],
-               [(.13,.09),(.18,.07),(.02,.02)],skincol)
+        m.oval((-1.39,side*.063,.075),(.025,.022,.014),rgb("#34372b"),1,rows=10,cols=16)
+        m.tube([(-1.42,side*.07,-.025),(-1.30,side*.17,-.040),(-1.16,side*.17,-.043)],
+               [.004,.006,.002],rgb("#4e4935"),steps=16,sides=7)
+    for side in (-1,1):
+        fin_sheet(m,[(-.48,side*.46,-.04),(-.55,side*.88,-.07),(-.23,side*1.32,-.16),(.17,side*1.54,-.20)],
+                  [.17,.28,.20,.012],(1,0,0),.085,reptile_skin,8)
+        fin_sheet(m,[(.54,side*.39,-.09),(.77,side*.68,-.12),(.92,side*.87,-.19)],
+                  [.13,.18,.012],(1,0,0),.065,reptile_skin,6)
     m.tube([(.79,0,-.08),(1.03,0,-.14),(1.14,0,-.18)],[.13,.065,.008],skincol)
 
 def dugong(m):
     base=skin("#827d70","#b5ab95")
+    def hide(p,u,v):
+        mott=.5+.22*math.sin(19*p.x+7*math.sin(p.z*8))*math.cos(23*p.y)+.18*math.sin(61*p.z-17*p.x)
+        return shade(base(p,u,v),.91+.13*mott)
     m.body([(-1.40,-.04,.04,.06),(-1.29,-.05,.32,.27),(-.96,0,.43,.40),
-            (-.42,.04,.50,.47),(.22,.02,.41,.38),(.77,0,.20,.19),(1.12,0,.10,.10)],base)
+            (-.42,.04,.50,.47),(.22,.02,.41,.38),(.77,0,.20,.19),(1.12,0,.10,.10)],hide,180,96)
     m.oval((-1.30,0,-.16),(.26,.34,.23),rgb("#928575"))
+    eyes(m,-1.12,.385,.10,.046)
     for side in (-1,1):
-        eyes(m,-1.12,.385,.10,.056)
-        m.tube([(-.77,side*.33,-.10),(-.64,side*.61,-.27),(-.39,side*.78,-.42)],
-               [(.16,.12),(.22,.09),(.05,.035)],rgb("#797569"))
-        m.tube([(1.04,0,0),(1.22,side*.23,.01),(1.36,side*.52,.05)],
-               [(.13,.10),(.20,.075),(.015,.015)],rgb("#827d70"),ref=(0,0,1))
+        fin_sheet(m,[(-.77,side*.33,-.10),(-.64,side*.61,-.27),(-.39,side*.84,-.42)],
+                  [.16,.23,.035],(1,0,.2),.10,rgb("#797569"),4)
+        fin_sheet(m,[(1.03,0,0),(1.24,side*.25,.015),(1.49,side*.56,.045)],
+                  [.12,.23,.012],(1,0,0),.07,rgb("#827d70"),4)
+        m.oval((-1.31,side*.14,.074),(.035,.027,.018),rgb("#49463e"),1,rows=10,cols=16)
+        for j in range(3):
+            x=-.95+j*.055
+            m.tube([(x,side*.37,-.10),(x+.015,side*.42,.03),(x+.04,side*.36,.17)],
+                   [.002,.006,.002],rgb("#716b60"),steps=12,sides=6)
         for j in range(5):
             y=side*(.08+j*.045)
             m.tube([(-1.49,y,-.17),(-1.52,y*1.07,-.21),(-1.53,y*1.12,-.24)],
@@ -278,10 +367,12 @@ def iguana(m):
     base=skin("#494b3e","#73715a",.12)
     m.body([(-1.36,.06,.02,.03),(-1.22,.08,.25,.21),(-.96,.10,.31,.27),
             (-.60,.02,.25,.24),(-.18,0,.36,.31),(.36,0,.30,.28),
-            (.75,-.02,.19,.17),(1.23,-.04,.11,.10),(1.77,-.12,.025,.03)],base)
+            (.75,-.02,.19,.17),(1.23,-.04,.11,.10),(1.77,-.12,.025,.03)],
+           lambda p,u,v:mix(base(p,u,v),reptile_skin(p,u,v),.45),210,112,
+           lambda u,v:.003*scale_relief(u,v))
     eyes(m,-1.08,.255,.18,.068)
     for side in (-1,1):
-        m.oval((-.92,side*.29,-.02),(.12,.04,.13),rgb("#666650"))
+        m.oval((-.92,side*.29,-.02),(.12,.04,.13),reptile_skin,rows=32,cols=48)
         for x in (-.52,.35):
             m.tube([(x,side*.20,-.06),(x-.12,side*.46,-.23),(x+.07,side*.62,-.30)],
                    [(.13,.13),(.11,.10),(.07,.06)],rgb("#515343"))
@@ -294,17 +385,19 @@ def iguana(m):
         x=-.94+i*.137
         z=.32 if x<.40 else .30*(1-smooth(.4,1.8,x))
         height=.22*(1-.64*smooth(.3,1.8,x))
-        m.tube([(x,0,z-.06),(x+.04,0,z+height*.60),(x+.10,0,z+height)],
-               [(.075,.045),(.050,.031),(.003,.003)],rgb("#62604a"),ref=(0,1,0),steps=9,sides=8)
+        fin_sheet(m,[(x,0,z-.06),(x+.04,0,z+height*.60),(x+.10,0,z+height)],
+                  [.075,.05,.003],(1,0,0),.035,rgb("#62604a"),3)
 
 def octopus(m):
     def mott(p,u,v):
         n=.5+.23*math.sin(p.x*38+math.sin(p.z*21))+.22*math.sin(p.y*43-p.z*17)
-        return mix(rgb("#794d39"),rgb("#c18a60"),n)
-    m.oval((-.18,0,.33),(.44,.38,.61),mott,rows=44,cols=64,
-           deform=lambda p,n,u,v: p+n*(.012*math.sin(v*TAU*7)*math.sin(u*math.pi)))
+        dots=smooth(.62,.95,math.sin(p.x*173+p.z*33)*math.cos(p.y*157-p.z*101))
+        return mix(mix(rgb("#694638"),rgb("#b37b53"),n),rgb("#503c30"),dots*.58)
+    m.oval((-.18,0,.28),(.43,.36,.53),mott,rows=112,cols=160,
+           deform=lambda p,n,u,v: p+n*(.012*math.sin(v*TAU*7+3*math.sin(u*13))*math.sin(u*math.pi)
+                                     +.006*math.sin(p.x*55)*math.cos(p.y*61)))
     m.oval((0,0,-.05),(.39,.39,.26),mott)
-    eyes(m,-.21,.30,.02,.12,"#b29b65")
+    eyes(m,-.21,.33,.02,.085,"#b29b65")
     for i in range(8):
         a=i*TAU/8
         c,s=math.cos(a),math.sin(a)
@@ -315,11 +408,17 @@ def octopus(m):
              (1.22*c-.55*bend*s,1.22*s+.55*bend*c,-.12)]
         m.tube(pts,[.17,.15,.105,.055,.012],mott,steps=38,sides=16)
         vec=[Vector(p) for p in pts]
-        for j in range(9):
-            t=.14+j*.077
+        for j in range(12):
+            t=.12+j*.063
             p=cat(vec,t)
-            r=.072*(1-t*.75)
-            m.oval((p.x,p.y,p.z-.12*(1-t)),(r,r,r*.32),rgb("#d0a184"),1,rows=7,cols=10)
+            r=.065*(1-t*.75)
+            center=Vector((p.x,p.y,p.z-.13*(1-t)))
+            def cup(u,v):
+                a,b=TAU*u,TAU*v
+                return center+Vector((math.cos(a)*r*(1+.25*math.cos(b)),
+                                      math.sin(a)*r*(1+.25*math.cos(b)),r*.36*math.sin(b)))
+            m.surface(12,7,cup,rgb("#b99878"),1)
+            m.oval(center,(r*.70,r*.70,r*.12),rgb("#775b46"),1,rows=5,cols=10)
 
 def clam(m):
     for side in (-1,1):
@@ -327,8 +426,9 @@ def clam(m):
             a=TAU*v
             r=math.sin(u*math.pi/2)
             rib=.5+.5*math.cos(11*a)
+            growth=.012*math.sin(u*120+2*math.sin(a*11))*r
             return Vector((1.05*r*math.cos(a),side*.30+.49*r*math.sin(a),
-                           -.37+.42*(1-math.cos(u*math.pi/2))+.10*r*r*rib))
+                           -.37+.42*(1-math.cos(u*math.pi/2))+.10*r*r*rib+growth))
         def shellcol(p,u,v):
             return mix(rgb("#8b7756"),rgb("#d4c4a0"),.48+.32*math.cos(v*TAU*11)+.12*math.sin(u*80))
         m.surface(38,140,valve,shellcol,1)
@@ -337,7 +437,7 @@ def clam(m):
         b=(v-.5)*math.pi
         x=.94*math.sin(a)
         y=.32*math.cos(a)*math.sin(b)
-        z=.10+.19*math.cos(a)*math.cos(b)+.08*math.sin(x*22)*math.cos(b)
+        z=.10+.19*math.cos(a)*math.cos(b)+(.08*math.sin(x*22)+.024*math.sin(x*47))*math.cos(b)
         return Vector((x,y,z))
     def mantlecol(p,u,v):
         wave=.5+.3*math.sin(p.x*34+3*math.sin(p.y*29))+.18*math.cos(p.y*66)
@@ -355,6 +455,14 @@ def star(m):
         def starcol(p,u,v):
             return shade(col,.86+.14*math.sin(p.x*97)*math.cos(p.y*87)+.13*math.cos(TAU*v))
         m.tube(pts,[(.23,.14),(.19,.13),(.11,.08),(.008,.008)],starcol,steps=42,sides=18)
+        rng=random.Random(i+81)
+        for j in range(27):
+            r=rng.uniform(.20,1.04)
+            lateral=rng.uniform(-1,1)*(.16*(1-r/1.3))
+            z=.12*(1-r/1.3)
+            p=(r*c-lateral*s,r*s+lateral*c,z)
+            size=rng.uniform(.012,.026)*(1-r*.35)
+            m.oval(p,(size,size,size*.72),rgb("#54899a"),1,rows=5,cols=8)
         for j in range(7):
             r=.30+j*.105
             for sgn in (-1,1):
@@ -365,8 +473,16 @@ def crab(m):
     def carapace(p,u,v):
         n=.5+.2*math.sin(p.x*51+math.sin(p.y*26))+.23*math.cos(p.y*46-p.x*19)
         return mix(rgb("#4d6041"),rgb("#88915c"),n)
-    m.oval((0,0,.02),(.71,.53,.27),carapace,1,rows=45,cols=70)
+    def shell_deform(p,n,u,v):
+        groove=.018*math.cos(p.x*19+3*math.sin(p.y*9))*math.cos(p.y*14)
+        return p+n*groove*max(0,n.z)
+    m.oval((0,0,.02),(.71,.53,.27),carapace,1,rows=80,cols=120,deform=shell_deform)
     for side in (-1,1):
+        for j in range(6):
+            x=-.44+j*.15
+            y=side*(.50*math.sqrt(max(.1,1-(x/.75)**2)))
+            m.tube([(x,y*.94,.05),(x+.025,y*1.03,.04),(x+.055,y*1.08,.015)],
+                   [.033,.024,.002],carapace,1,steps=7,sides=7)
         m.tube([(-.52,side*.15,.19),(-.62,side*.20,.25)],[.045,.040],rgb("#555c42"),steps=10)
         m.oval((-.62,side*.20,.25),(.07,.055,.065),rgb("#202923"),2,rows=12,cols=16)
         for j in range(4):
@@ -385,11 +501,11 @@ def crab(m):
 def coral(m, kind):
     if kind=="brain":
         def ridges(n):
-            w=math.sin(12*n.x+3*math.sin(8*n.y)+3*math.sin(7*n.z))
-            w+=.72*math.sin(11*n.y+3*math.sin(8*n.z)+2*math.sin(6*n.x))
+            w=math.sin(15*n.x+3*math.sin(8*n.y)+3*math.sin(7*n.z))
+            w+=.72*math.sin(14*n.y+3*math.sin(8*n.z)+2*math.sin(6*n.x))
             return math.exp(-abs(w)*3.5)
         def deform(p,n,u,v):
-            return p+n*(.034*ridges(n))
+            return p+n*(.048*ridges(n)+.004*math.sin(p.x*125)*math.cos(p.y*119))
         def col(p,u,v):
             lat=(u-.5)*math.pi
             n=Vector((math.cos(lat)*math.cos(v*TAU),math.cos(lat)*math.sin(v*TAU),math.sin(lat)))
@@ -412,8 +528,8 @@ def coral(m, kind):
         # Recessed corallite rims follow the curved, elliptical branch surface.
         points=[Vector(p) for p in path]
         widths=[Vector(p) for p in radii]
-        for j in range(2):
-            t=.18+j*.30
+        for j in range(3):
+            t=.12+j*.25
             center=cat(points,t)
             tangent=(cat(points,t+.001)-cat(points,t-.001)).normalized()
             axis=tangent.cross(ref)
@@ -421,14 +537,14 @@ def coral(m, kind):
             axis.normalize()
             other=tangent.cross(axis).normalized()
             width=cat(widths,t)
-            for k in range(3):
-                a=k*TAU/3+j*1.7
+            for k in range(4):
+                a=k*TAU/4+j*1.7
                 ca,sa=math.cos(a),math.sin(a)
                 p=center+axis*width.x*ca+other*width.y*sa
                 n=(axis*(ca/width.x)+other*(sa/width.y)).normalized()
                 e=n.cross(tangent).normalized()
                 f=n.cross(e).normalized()
-                size=radius*.22
+                size=radius*.15
                 def rim(u,v):
                     a,b=TAU*u,TAU*v
                     radial=e*math.cos(a)+f*math.sin(a)
@@ -462,12 +578,17 @@ def make(kind):
     return m
 
 def materials():
-    # A seamless micro-normal tile adds fine surface relief in glTF PBR viewers.
+    # Periodic, multiscale noise avoids the regular stripes of a sine-only tile.
     n=256
-    y,x=np.mgrid[0:n,0:n]*TAU/n
-    h=.35*np.sin(38*x+3*np.sin(11*y))*np.cos(41*y)+.22*np.cos(61*x-29*y)
-    dx=(np.roll(h,-1,axis=1)-np.roll(h,1,axis=1))*.30
-    dy=(np.roll(h,-1,axis=0)-np.roll(h,1,axis=0))*.30
+    rng=np.random.default_rng(914)
+    fy,fx=np.meshgrid(np.fft.fftfreq(n),np.fft.fftfreq(n),indexing="ij")
+    frequency=np.sqrt(fx*fx+fy*fy)
+    spectrum=np.fft.fft2(rng.normal(size=(n,n)))
+    band=np.exp(-((frequency-.16)/.085)**2)+.32*np.exp(-((frequency-.34)/.10)**2)
+    h=np.fft.ifft2(spectrum*band).real
+    h/=max(1e-6,h.std())
+    dx=(np.roll(h,-1,axis=1)-np.roll(h,1,axis=1))*.18
+    dy=(np.roll(h,-1,axis=0)-np.roll(h,1,axis=0))*.18
     normals=np.stack((-dx,-dy,np.ones_like(h)),axis=-1)
     normals/=np.linalg.norm(normals,axis=-1,keepdims=True)
     pixels=np.concatenate((normals*.5+.5,np.ones((n,n,1))),axis=-1).astype(np.float32)
@@ -476,7 +597,7 @@ def materials():
     image.pixels.foreach_set(pixels.ravel())
     image.pack()
     result=[]
-    for name,rough,strength in (("Tissue",.53,.22),("Skeleton",.72,.32),("Eye",.19,0)):
+    for name,rough,strength in (("Tissue",.43,.07),("Skeleton",.69,.20),("Eye",.17,0)):
         mat=bpy.data.materials.new(name)
         mat.use_nodes=True
         nodes=mat.node_tree.nodes

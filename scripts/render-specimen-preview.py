@@ -2,10 +2,11 @@
 import argparse
 from pathlib import Path
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 parser=argparse.ArgumentParser()
 parser.add_argument("--out",default="specimen-preview.png")
+parser.add_argument("--models-dir",default="src/models")
 parser.add_argument("--species",nargs="*",default=[
     "manta","reef-manta","whale-shark","clownfish","humphead-wrasse","green-turtle",
     "hawksbill","dugong","marine-iguana","day-octopus","giant-clam","blue-sea-star",
@@ -20,8 +21,15 @@ up=rotation @ Vector((0,1,0))
 cols=min(4,len(args.species))
 rows=(len(args.species)+cols-1)//cols
 for i,kind in enumerate(args.species):
-    bpy.ops.import_scene.gltf(filepath=str(Path("src/models",kind+".glb").resolve()))
+    bpy.ops.import_scene.gltf(filepath=str(Path(args.models_dir,kind+".glb").resolve()))
     roots=[o for o in bpy.context.selected_objects if o.parent is None]
+    bpy.context.view_layer.update()
+    meshes=[o for o in bpy.context.selected_objects if o.type=="MESH"]
+    corners=[o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
+    lo=Vector(tuple(min(p[k] for p in corners) for k in range(3)))
+    hi=Vector(tuple(max(p[k] for p in corners) for k in range(3)))
+    transform=Matrix.Scale(3.2/max(hi-lo),4) @ Matrix.Translation(-(lo+hi)/2)
+    for o in roots: o.matrix_world=transform @ o.matrix_world
     offset=right*((i%cols-(cols-1)/2)*3.8)+up*(((rows-1)/2-i//cols)*3.8)
     for o in roots: o.location+=offset
     bpy.ops.object.text_add(location=offset-up*1.72)
