@@ -1,12 +1,6 @@
 # Refresh the small, attributed OBIS samples used when the live service is unavailable.
 $ErrorActionPreference = 'Stop'
-$regions = @(
-  @{ id='raja-ampat'; bounds=@(129,-2,132,1.5) },
-  @{ id='wakatobi'; bounds=@(122.8,-6.5,124.8,-4.8) },
-  @{ id='great-barrier-reef'; bounds=@(143,-24,154,-10) },
-  @{ id='galapagos'; bounds=@(-93,-2,-89,2) },
-  @{ id='caribbean'; bounds=@(-90,10,-60,25) }
-)
+$regions = node --input-type=module -e "import {regions} from './src/data/regions.js'; console.log(JSON.stringify(regions.map(({id,bounds})=>({id,bounds}))))" | ConvertFrom-Json
 $output = @{}
 foreach ($region in $regions) {
   $b=$region.bounds
