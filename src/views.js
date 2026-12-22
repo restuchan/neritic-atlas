@@ -60,7 +60,7 @@ export function regionDetail(r,t,lang) {
 }
 export function recordList(records,t,mode,date,active=0) {
   if (!records.length) return '<p class="subtle">'+t.noRecords+'</p>';
-  return '<div class="record-meta">'+esc(mode)+' · '+esc(date)+'</div><div class="record-list">'+records.map((r,i)=>
+  return '<div class="record-meta">'+esc(mode)+(date?' · '+esc(date):'')+'</div><div class="record-list">'+records.map((r,i)=>
     '<article class="record-row '+(i===active?'is-active':'')+'"><div><strong><i>'+esc(r.name)+'</i></strong><span>'+t.date+' · '+esc(r.date?String(r.date).slice(0,10):t.unknown)+'</span></div>'+
     '<div class="record-right"><span>'+t.coordinate+' · '+esc(r.lat)+', '+esc(r.lon)+'</span>'+
     '<button class="locate-record" type="button" data-record-select="'+i+'" aria-pressed="'+(i===active)+'">'+t.locate+'</button>'+

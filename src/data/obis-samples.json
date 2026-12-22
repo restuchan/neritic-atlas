@@ -81,8 +81,7 @@
                                           "dataset":  "Florida Keys Reef Visual Census 2005",
                                           "date":  "2005-06-16"
                                       }
-                                  ],
-                      "retrieved":  "2026-12-21"
+                                  ]
                   },
     "galapagos":  {
                       "records":  [
@@ -166,8 +165,7 @@
                                           "dataset":  "iNaturalist research-grade observations",
                                           "date":  "2022-12-14T10:53:00-06:00"
                                       }
-                                  ],
-                      "retrieved":  "2026-12-21"
+                                  ]
                   },
     "wakatobi":  {
                      "records":  [
@@ -251,8 +249,7 @@
                                          "dataset":  "iNaturalist research-grade observations",
                                          "date":  "2013-02-09T12:01:00+08:00"
                                      }
-                                 ],
-                     "retrieved":  "2026-12-21"
+                                 ]
                  },
     "raja-ampat":  {
                        "records":  [
@@ -336,8 +333,7 @@
                                            "dataset":  "iNaturalist research-grade observations",
                                            "date":  "2024-12-30T14:00:00+09:00"
                                        }
-                                   ],
-                       "retrieved":  "2026-12-21"
+                                   ]
                    },
     "great-barrier-reef":  {
                                "records":  [
@@ -351,7 +347,6 @@
                                                    "dataset":  "OBIS dataset 48cb8624-a221-47ed-9a6d-b99b0bb394e0",
                                                    "date":  "2006-06-25T22:38:08"
                                                }
-                                           ],
-                               "retrieved":  "2026-12-21"
+                                           ]
                            }
 }
