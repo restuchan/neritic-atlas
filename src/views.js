@@ -105,8 +105,8 @@ export function speciesDetail(s,t,lang) {
   const related=relatedSpecies(s,species).slice(0,3);
   return '<section class="wrap inner-page"><a class="back-link" href="#/species">'+icon('left')+t.backSpecies+'</a>'+
     heading(t[s.group],esc(s.name[lang]),'<i>'+esc(s.scientific)+'</i>')+
-    '<div class="explorer-layout"><div class="specimen-stage">'+(s.model!==undefined?
-      '<canvas id="coral-viewer" tabindex="0" role="img" aria-label="'+t.illustration+'"></canvas><div class="viewer-controls map-controls"><button type="button" data-viewer-zoom="-0.1" aria-label="Zoom out">'+icon('minus')+'</button><button type="button" data-viewer-zoom="0.1" aria-label="Zoom in">'+icon('plus')+'</button><button type="button" data-viewer-reset aria-label="Reset">'+icon('reset')+'</button></div>':organismArt(s))+
+    '<div class="explorer-layout"><div class="specimen-stage">'+(
+      '<canvas id="coral-viewer" tabindex="0" role="img" aria-label="'+t.illustration+'"></canvas><div class="viewer-controls map-controls"><button type="button" data-viewer-zoom="-0.1" aria-label="Zoom out">'+icon('minus')+'</button><button type="button" data-viewer-zoom="0.1" aria-label="Zoom in">'+icon('plus')+'</button><button type="button" data-viewer-reset aria-label="Reset">'+icon('reset')+'</button></div>')+
     '<span class="specimen-caption">'+t.illustration+'</span></div>'+
     '<aside class="region-panel species-panel"><div class="panel-kicker">'+t.fieldNote+'</div><div class="panel-main"><h2>'+esc(s.name[lang])+'</h2>'+
     '<p>'+esc(s.note[lang])+'</p><h3>'+t.habitat+'</h3><p>'+esc(s.habitat[lang])+'</p></div>'+

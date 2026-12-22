@@ -13,6 +13,7 @@ import { notebookAction, notebookPage, notebookMessage, confirmRemoval } from '.
 import { recordMap } from './record-map.js';
 import { selectSeries, seriesCsv } from './series.js';
 import { aboutPage } from './about.js';
+import { organismArt } from './art.js';
 
 const main=document.querySelector('#main');
 let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=newQuiz(), learningProgress=[];
@@ -201,10 +202,15 @@ function renderRoute(focus=false) {
   } else if (route==='species' && parts[1]) {
     const s=species.find(x=>x.id===parts[1]);
     main.innerHTML=s?speciesDetail(s,tr,lang):speciesIndex(tr,lang);
-    if (s && s.model!==undefined) {
+    if (s) {
       const canvas=document.querySelector('#coral-viewer');
-      viewer=mountSpecimen(canvas,s.model);
-      if (!viewer) { canvas.replaceWith(document.createTextNode(tr.modelNote)); }
+      viewer=mountSpecimen(canvas,s.model??s.id);
+      if (!viewer) {
+        const fallback=document.createElement('div');
+        fallback.className='model-fallback'; fallback.innerHTML=organismArt(s);
+        canvas.replaceWith(fallback);
+        document.querySelector('.viewer-controls')?.remove();
+      }
     }
     if (s) document.querySelector('#notebook-action').innerHTML=notebookAction(s,notebook,lang)+'<p id="notebook-status" class="subtle" role="status"></p>';
     if (!s) { group='all'; results(); }

@@ -1,11 +1,12 @@
 import { createRenderer, makeCoral } from './coral.js';
+import { makeMarine } from './marine-models.js';
 
 const cache=new Map();
 export function mountSpecimen(canvas,kind) {
   let renderer;
   try { renderer=createRenderer(canvas); } catch { return null; }
   if (!renderer) return null;
-  if (!cache.has(kind)) cache.set(kind,makeCoral(kind));
+  if (!cache.has(kind)) cache.set(kind,typeof kind==='number'?makeCoral(kind):makeMarine(kind));
   renderer.setModel(cache.get(kind));
   let yaw=-.18,pitch=.08,zoom=1,drag=false,x=0,y=0;
   function draw() { renderer.draw(yaw,pitch,zoom); }

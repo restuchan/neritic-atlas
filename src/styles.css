@@ -189,6 +189,7 @@ h1 { font:400 clamp(49px,5.5vw,88px)/.98 var(--serif); letter-spacing:-.065em; m
 .species-card .card-arrow { top:10px; bottom:auto; }
 .specimen-stage { height:clamp(360px,36vw,550px); display:grid; place-items:center; color:var(--aqua); }
 .specimen-stage>.organism-art { height:85%; }
+.model-fallback { width:85%; height:75%; }
 .specimen-caption { position:absolute; left:18px; top:18px; color:var(--muted); }
 .viewer-controls { position:absolute; right:16px; bottom:16px; }
 .species-panel .panel-main { padding:24px 0; }
