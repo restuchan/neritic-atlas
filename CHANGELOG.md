@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.4.0
+
+### Added
+
+- Sixteen original Blender-generated GLB specimens with vertex coloration and PBR microrelief.
+- A Three.js museum renderer with orbit controls, studio lighting and specimen motion targets.
+- A reproducible Blender generator, contact-sheet renderer and GLB coverage tests.
+
+### Changed
+
+- The museum loads individual GLBs on demand and retains the previous renderer as a fallback.
+- Specimen shapes remain interpretive and normalized for viewing.
+
 ## 2.3.0
 
 ### Added
