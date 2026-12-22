@@ -1,3 +1,5 @@
+import { fieldArt } from './field-art.js';
+
 export const icon = name => {
   const paths={
     arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
@@ -30,8 +32,10 @@ export function contours(index) {
 
 // Original schematic illustrations used for catalog browsing.
 export function organismArt(s) {
-  let shape='';
-  if (s.group==='corals') {
+  let shape=fieldArt(s.id);
+  if (shape) {
+    // The field collection supplies its own silhouettes.
+  } else if (s.group==='corals') {
     if (s.model===2) {
       shape='<ellipse cx="120" cy="77" rx="59" ry="39"/>';
       for (let i=0;i<9;i++) {
