@@ -256,6 +256,35 @@ h1 { font:400 clamp(49px,5.5vw,88px)/.98 var(--serif); letter-spacing:-.065em; m
 .guide-options button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
 .guide-description { border-top:1px solid #b9c4b6; margin-top:16px; padding-top:14px; }
 .guide-description h3 { font:400 24px var(--serif); margin-bottom:4px; }
+.museum-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0 20px; }
+.museum-controls button { border:1px solid #56736f; background:#173b42; color:var(--text); border-radius:3px; padding:9px 12px; font:700 12px var(--mono); }
+.museum-controls button:hover,.museum-controls button[aria-pressed="true"] { background:#315c61; }
+.museum-controls button:disabled { opacity:.48; cursor:default; }
+.museum-controls .subtle { margin:0; }
+.anatomy-panel { margin-top:14px; }
+.museum-stage { height:clamp(260px,29vw,440px); margin:14px 0 0; }
+.museum-grid .paper-panel { min-width:0; }
+.museum-grid .museum-controls { margin-bottom:16px; }
+.specimen-stage:fullscreen { width:100vw; height:100vh; border:0; }
+.lab-tabs,.lab-answers,.food-chain { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.lab-tabs { margin:20px 0 16px; }
+.lab-tabs button,.lab-answers button,.food-chain button { border:1px solid #82988a; border-radius:3px; background:transparent; color:inherit; padding:10px 14px; font:700 13px var(--mono); }
+.lab-tabs button { color:var(--text); border-color:#56736f; }
+.lab-tabs button[aria-pressed="true"] { background:#315c61; }
+.lab-answers button[aria-pressed="true"],.food-chain button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+.lab-panel { min-height:230px; }
+.lab-panel>p,.lab-panel h2 { margin-top:18px; }
+.lab-layout,.heat-exercise-result { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:center; }
+.lab-range { display:block; margin:16px 0 24px; font:700 13px var(--mono); }
+.lab-range span { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+.lab-range input { width:100%; margin-top:12px; accent-color:#327568; }
+.heat-exercise-result svg { width:100%; max-height:220px; background:#d3dac9; border-radius:4px; }
+.heat-exercise-result strong { display:block; font:400 clamp(24px,3vw,44px) var(--serif); }
+.food-chain { margin:18px 0; }
+.food-chain span { color:#517568; font-size:22px; }
+.lab-answers { margin:14px 0; }
+.lab-table { width:100%; border-collapse:collapse; text-align:left; }
+.lab-table th,.lab-table td { padding:10px; border-bottom:1px solid #b9c4b6; }
 .heat-aside h2 { margin:22px 0 12px; font:400 36px var(--serif); letter-spacing:-.04em; }
 .heat-aside p { color:var(--muted); line-height:1.55; }
 .heat-aside .action,.heat-aside .text-link { margin-top:12px; }
@@ -299,6 +328,7 @@ h1 { font:400 clamp(49px,5.5vw,88px)/.98 var(--serif); letter-spacing:-.065em; m
   .heat-panel { padding:16px; }
   .heat-plot text { font-size:15px; }
   .guide-layout { grid-template-columns:1fr; gap:12px; }
+  .lab-layout { grid-template-columns:1fr; gap:8px; }
   .notebook-grid { grid-template-columns:1fr; }
 }
 @media (prefers-reduced-motion:reduce) {

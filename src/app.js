@@ -14,6 +14,8 @@ import { recordMap } from './record-map.js';
 import { selectSeries, seriesCsv } from './series.js';
 import { aboutPage } from './about.js';
 import { organismArt } from './art.js';
+import { museumControls, museumPage, museumNote, anatomyGuide } from './museum.js';
+import { newLabState, labPage, labContent, heatResult } from './lab.js';
 
 const main=document.querySelector('#main');
 let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=newQuiz(), learningProgress=[];
@@ -21,6 +23,9 @@ let recordsRequest=0, samplesPromise, heatPromise, heatStations, heatStation='we
 let heatCompare='', heatPeriod=24;
 let notebook=emptyNotebook(), notebookStorage=true;
 let recordView=null, landPromise, mapLand=null;
+const museumViewers=[null,null];
+const lab=newLabState();
+let labSamples=null, labFailed=false;
 const speciesIds=new Set(species.map(s=>s.id));
 try { notebook=normalizeNotebook(JSON.parse(localStorage.getItem(NOTEBOOK_KEY)||'null'),speciesIds); }
 catch { notebookStorage=false; }
@@ -94,6 +99,47 @@ function compareUpdate(i) {
   const select=document.querySelector('[data-compare="'+i+'"]');
   const s=species.find(x=>x.id===select.value);
   document.querySelector('#compare-'+i).innerHTML=compareItem(s,t(),lang);
+}
+function playbackLabel(slot,playing) {
+  const button=document.querySelector('[data-museum-play][data-slot="'+slot+'"]');
+  if (!button) return;
+  button.setAttribute('aria-pressed',String(playing));
+  button.textContent=playing?button.dataset.pauseLabel:button.dataset.playLabel;
+}
+function mountMuseumSlot(i,id) {
+  const s=species.find(x=>x.id===id);
+  const stage=document.querySelector('#museum-stage-'+i);
+  if (!s || !stage) return;
+  museumViewers[i]?.destroy(); museumViewers[i]=null;
+  stage.innerHTML='<canvas tabindex="0" role="img" aria-label="3D specimen '+(i+1)+'"></canvas>';
+  const controls=document.querySelector('#museum-controls-'+i);
+  controls.innerHTML=museumControls(s.model??s.id,lang,String(i));
+  document.querySelector('#museum-note-'+i).innerHTML=museumNote(s,lang);
+  museumViewers[i]=mountSpecimen(stage.querySelector('canvas'),s.model??s.id,p=>playbackLabel(String(i),p));
+  if (!museumViewers[i]) {
+    stage.innerHTML='<div class="model-fallback">'+organismArt(s)+'</div>';
+    controls.innerHTML='';
+  }
+}
+function viewerForSlot(slot) {
+  return slot==='detail'?viewer:museumViewers[Number(slot)];
+}
+function renderLab(focusSelector='') {
+  const box=document.querySelector('#lab-content');
+  if (!box) return;
+  box.innerHTML=labContent(lab,lang,regions,labSamples);
+  if (lab.module==='field' && labFailed) {
+    box.innerHTML='<div class="paper-panel lab-panel"><p role="status">'+
+      (lang?'Catatan tidak dapat dimuat.':'Records could not be loaded.')+'</p><button type="button" data-lab-retry>'+
+      (lang?'Coba lagi':'Try again')+'</button></div>';
+  }
+  if (focusSelector) document.querySelector(focusSelector)?.focus();
+}
+async function loadLabRecords() {
+  if (labSamples) { renderLab(); return; }
+  labFailed=false;
+  try { labSamples=await loadSamples(); } catch { labFailed=true; }
+  if (getRoute().pathname==='/lab' && lab.module==='field') renderLab();
 }
 function renderQuiz() {
   const el=document.querySelector('#quiz-content');
@@ -191,6 +237,7 @@ async function refreshRecords(r,button) {
 }
 function renderRoute(focus=false) {
   globe?.destroy(); viewer?.destroy(); globe=null; viewer=null; recordView=null; recordsRequest++;
+  museumViewers.forEach((v,i)=>{ v?.destroy(); museumViewers[i]=null; });
   const url=getRoute(), parts=url.pathname.split('/').filter(Boolean), route=parts[0]||'explore';
   const tr=t();
   updateShell(route);
@@ -204,18 +251,25 @@ function renderRoute(focus=false) {
     main.innerHTML=s?speciesDetail(s,tr,lang):speciesIndex(tr,lang);
     if (s) {
       const canvas=document.querySelector('#coral-viewer');
-      viewer=mountSpecimen(canvas,s.model??s.id);
+      viewer=mountSpecimen(canvas,s.model??s.id,p=>playbackLabel('detail',p));
       if (!viewer) {
         const fallback=document.createElement('div');
         fallback.className='model-fallback'; fallback.innerHTML=organismArt(s);
         canvas.replaceWith(fallback);
         document.querySelector('.viewer-controls')?.remove();
+        document.querySelector('.museum-controls')?.remove();
       }
     }
     if (s) document.querySelector('#notebook-action').innerHTML=notebookAction(s,notebook,lang)+'<p id="notebook-status" class="subtle" role="status"></p>';
     if (!s) { group='all'; results(); }
   } else if (route==='species') {
     group='all'; main.innerHTML=speciesIndex(tr,lang); results();
+  } else if (route==='museum') {
+    main.innerHTML=museumPage(species,lang);
+    [0,1].forEach(i=>mountMuseumSlot(i,species[i].id));
+  } else if (route==='lab') {
+    main.innerHTML=labPage(lab,lang,regions);
+    if (lab.module==='field') loadLabRecords();
   } else if (route==='regions' && parts[1]) {
     const r=regions.find(x=>x.id===parts[1]);
     main.innerHTML=r?regionDetail(r,tr,lang):regionIndex(tr);
@@ -249,6 +303,49 @@ document.addEventListener('click',e=>{
   if (b.hasAttribute('data-reset')) globe?.reset();
   if (b.dataset.viewerZoom) viewer?.zoom(Number(b.dataset.viewerZoom));
   if (b.hasAttribute('data-viewer-reset')) viewer?.reset();
+  if (b.hasAttribute('data-viewer-full')) {
+    const stage=b.closest('.specimen-stage');
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
+    else stage?.requestFullscreen?.().catch(()=>{});
+  }
+  if (b.dataset.museumView) viewerForSlot(b.dataset.slot)?.view(b.dataset.museumView);
+  if (b.hasAttribute('data-museum-play')) {
+    viewerForSlot(b.dataset.slot)?.play(b.getAttribute('aria-pressed')!=='true');
+  }
+  if (b.dataset.anatomy!==undefined) {
+    const id=getRoute().pathname.split('/')[2], box=document.querySelector('#anatomy-guide');
+    if (box) {
+      box.innerHTML=anatomyGuide(id,lang,Number(b.dataset.anatomy));
+      box.querySelector('[data-anatomy="'+b.dataset.anatomy+'"]')?.focus();
+    }
+  }
+  if (b.dataset.labModule) {
+    lab.module=b.dataset.labModule;
+    document.querySelectorAll('[data-lab-module]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    renderLab();
+    if (lab.module==='field') loadLabRecords();
+  }
+  if (b.dataset.labChain) {
+    lab.chain=b.dataset.labChain; lab.removed=null;
+    renderLab('[data-lab-chain="'+lab.chain+'"]');
+  }
+  if (b.dataset.labNode!==undefined) {
+    lab.removed=Number(b.dataset.labNode);
+    renderLab('[data-lab-node="'+lab.removed+'"]');
+  }
+  if (b.dataset.labHabitat) {
+    lab.habitat=b.dataset.labHabitat; lab.answer=null;
+    renderLab('[data-lab-habitat="'+lab.habitat+'"]');
+  }
+  if (b.dataset.labAnswer!==undefined) {
+    lab.answer=Number(b.dataset.labAnswer);
+    renderLab('[data-lab-answer="'+lab.answer+'"]');
+  }
+  if (b.dataset.labField!==undefined) {
+    lab.fieldAnswer=Number(b.dataset.labField);
+    renderLab('[data-lab-field="'+lab.fieldAnswer+'"]');
+  }
+  if (b.hasAttribute('data-lab-retry')) { renderLab(); loadLabRecords(); }
   if (b.dataset.bookmark && speciesIds.has(b.dataset.bookmark)) {
     const id=b.dataset.bookmark, s=species.find(x=>x.id===id);
     notebook=updateEntry(notebook,id,{saved:!notebook.entries[id]?.saved});
@@ -307,7 +404,19 @@ document.addEventListener('click',e=>{
     renderQuiz(); document.querySelector('#quiz-content button:not(:disabled)')?.focus();
   }
 });
-document.addEventListener('input',e=>{ if (e.target.id==='species-search') results(); });
+document.addEventListener('input',e=>{
+  if (e.target.id==='species-search') results();
+  if (['lab-temp','lab-weeks'].includes(e.target.id)) {
+    if (e.target.id==='lab-temp') {
+      lab.anomaly=Number(e.target.value);
+      document.querySelector('#lab-temp-value').textContent=lab.anomaly.toFixed(1)+' °C';
+    } else {
+      lab.weeks=Number(e.target.value);
+      document.querySelector('#lab-weeks-value').textContent=lab.weeks+(lang?' minggu':' weeks');
+    }
+    document.querySelector('#heat-result').innerHTML=heatResult(lab,lang);
+  }
+});
 document.addEventListener('submit',e=>{
   const form=e.target.closest('[data-note-form]');
   if (!form || !speciesIds.has(form.dataset.noteForm)) return;
@@ -316,6 +425,11 @@ document.addEventListener('submit',e=>{
   storeNotebook(); renderNotebook(); notebookStatus();
 });
 document.addEventListener('change',e=>{
+  if (e.target.dataset.museumSelect!==undefined) mountMuseumSlot(Number(e.target.dataset.museumSelect),e.target.value);
+  if (e.target.id==='lab-region') {
+    lab.region=e.target.value; lab.fieldAnswer=null;
+    renderLab('#lab-region');
+  }
   if (e.target.id==='habitat-filter') results();
   if (e.target.dataset.compare!==undefined) compareUpdate(Number(e.target.dataset.compare));
   if (['heat-station','heat-metric','heat-compare','heat-period'].includes(e.target.id)) {

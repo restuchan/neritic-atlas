@@ -2,6 +2,7 @@ import { regions } from './data/regions.js';
 import { species, groups } from './data/species.js';
 import { icon, contours, organismArt } from './art.js';
 import { specimenGuide } from './specimen-guide.js';
+import { museumControls, anatomyGuide } from './museum.js';
 import { habitatLabels, habitatsFor, relatedSpecies } from './data/habitats.js';
 
 export const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -106,13 +107,13 @@ export function speciesDetail(s,t,lang) {
   return '<section class="wrap inner-page"><a class="back-link" href="#/species">'+icon('left')+t.backSpecies+'</a>'+
     heading(t[s.group],esc(s.name[lang]),'<i>'+esc(s.scientific)+'</i>')+
     '<div class="explorer-layout"><div class="specimen-stage">'+(
-      '<canvas id="coral-viewer" tabindex="0" role="img" aria-label="'+t.illustration+'"></canvas><div class="viewer-controls map-controls"><button type="button" data-viewer-zoom="-0.1" aria-label="Zoom out">'+icon('minus')+'</button><button type="button" data-viewer-zoom="0.1" aria-label="Zoom in">'+icon('plus')+'</button><button type="button" data-viewer-reset aria-label="Reset">'+icon('reset')+'</button></div>')+
+      '<canvas id="coral-viewer" tabindex="0" role="img" aria-label="'+t.illustration+'"></canvas><div class="viewer-controls map-controls"><button type="button" data-viewer-zoom="-0.1" aria-label="Zoom out">'+icon('minus')+'</button><button type="button" data-viewer-zoom="0.1" aria-label="Zoom in">'+icon('plus')+'</button><button type="button" data-viewer-reset aria-label="Reset">'+icon('reset')+'</button><button type="button" data-viewer-full aria-label="'+(lang?'Layar penuh':'Full screen')+'">'+icon('diagonal')+'</button></div>')+
     '<span class="specimen-caption">'+t.illustration+'</span></div>'+
     '<aside class="region-panel species-panel"><div class="panel-kicker">'+t.fieldNote+'</div><div class="panel-main"><h2>'+esc(s.name[lang])+'</h2>'+
     '<p>'+esc(s.note[lang])+'</p><h3>'+t.habitat+'</h3><p>'+esc(s.habitat[lang])+'</p></div>'+
     '<a class="action dark-action" href="'+s.source+'" target="_blank" rel="noreferrer">'+t.readSource+icon('diagonal')+'</a></aside></div>'+
-    '<div id="notebook-action"></div><p class="subtle">'+t.modelNote+'</p>'+
-    (s.model!==undefined?'<div id="specimen-guide">'+specimenGuide(s.model,lang)+'</div>':'')+
+    museumControls(s.model??s.id,lang)+'<div id="notebook-action"></div><p class="subtle">'+t.modelNote+'</p>'+
+    (s.model!==undefined?'<div id="specimen-guide">'+specimenGuide(s.model,lang)+'</div>':'<div id="anatomy-guide">'+anatomyGuide(s.id,lang)+'</div>')+
     (related.length?'<section class="learning-block"><div class="section-title"><span class="section-number">LINK /</span><h2>'+t.related+'</h2></div>'+
       '<p class="subtle">'+t.relatedNote+'</p><div class="related-list">'+related.map(x=>
         '<a class="small-button" href="#/species/'+x.id+'">'+esc(x.name[lang])+icon('arrow')+'</a>').join('')+'</div></section>':'')+'</section>';
