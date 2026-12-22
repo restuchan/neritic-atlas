@@ -1,6 +1,6 @@
 export const copy = {
   en: {
-    explore:'Ocean Explorer', species:'Species', regions:'Regions', learn:'Learn', insights:'Insights',
+    explore:'Ocean Explorer', species:'Species', regions:'Regions', learn:'Learn', insights:'Insights', notebook:'Notebook',
     eyebrow:'GLOBAL MARINE ATLAS', homeTitle:'Ocean Explorer',
     homeIntro:'Navigate the ocean, discover marine life and explore regional field records.',
     global:'GLOBAL VIEW', projection:'ORTHOGRAPHIC', drag:'Drag to rotate', reset:'Reset view',
@@ -36,7 +36,7 @@ export const copy = {
     relatedNote:'Explore other species associated with similar broad habitats.'
   },
   id: {
-    explore:'Jelajah Laut', species:'Spesies', regions:'Wilayah', learn:'Belajar', insights:'Data Laut',
+    explore:'Jelajah Laut', species:'Spesies', regions:'Wilayah', learn:'Belajar', insights:'Data Laut', notebook:'Catatan',
     eyebrow:'ATLAS LAUT GLOBAL', homeTitle:'Jelajah Laut',
     homeIntro:'Jelajahi samudra, temukan kehidupan laut, dan baca catatan pengamatan regional.',
     global:'PETA GLOBAL', projection:'ORTOGRAFIK', drag:'Geser untuk memutar', reset:'Atur ulang',

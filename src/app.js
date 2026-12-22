@@ -8,12 +8,36 @@ import { learningPage, quizContent, ecosystemContent } from './learning.js';
 import { icon } from './art.js';
 import { insightsPage, insightsDashboard, insightsError } from './insights.js';
 import { specimenGuide } from './specimen-guide.js';
+import { NOTEBOOK_KEY, emptyNotebook, normalizeNotebook, updateEntry, removeEntry, notebookMarkdown } from './notebook-state.js';
+import { notebookAction, notebookPage, notebookMessage, confirmRemoval } from './notebook.js';
 
 const main=document.querySelector('#main');
 let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=0, chosen=-1;
 let recordsRequest=0, samplesPromise, heatPromise, heatStations, heatStation='west-papua', heatMetric='dhw';
+let notebook=emptyNotebook(), notebookStorage=true;
+const speciesIds=new Set(species.map(s=>s.id));
+try { notebook=normalizeNotebook(JSON.parse(localStorage.getItem(NOTEBOOK_KEY)||'null'),speciesIds); }
+catch { notebookStorage=false; }
 try { lang=localStorage.getItem('neritic-language')==='id'?1:0; } catch {}
 const t=()=>lang?copy.id:copy.en;
+function storeNotebook() {
+  try { localStorage.setItem(NOTEBOOK_KEY,JSON.stringify(notebook)); notebookStorage=true; }
+  catch { notebookStorage=false; }
+}
+function notebookStatus() {
+  const el=document.querySelector('#notebook-status');
+  if (el) el.textContent=notebookMessage(lang,notebookStorage);
+}
+function renderNotebook() {
+  const url=getRoute();
+  main.innerHTML=notebookPage(t(),lang,notebook,species,url.searchParams.get('species')||'');
+}
+function exportNotebook() {
+  const blob=new Blob([notebookMarkdown(notebook,species,lang)],{type:'text/markdown;charset=utf-8'});
+  const url=URL.createObjectURL(blob), link=document.createElement('a');
+  link.href=url; link.download='neritic-field-notebook.md'; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function getRoute() {
   const value=location.hash.startsWith('#/')?location.hash.slice(1):'/explore';
   return new URL(value,location.origin);
@@ -152,6 +176,7 @@ function renderRoute(focus=false) {
       viewer=mountSpecimen(canvas,s.model);
       if (!viewer) { canvas.replaceWith(document.createTextNode(tr.modelNote)); }
     }
+    if (s) document.querySelector('#notebook-action').innerHTML=notebookAction(s,notebook,lang)+'<p id="notebook-status" class="subtle" role="status"></p>';
     if (!s) { group='all'; results(); }
   } else if (route==='species') {
     group='all'; main.innerHTML=speciesIndex(tr,lang); results();
@@ -166,6 +191,8 @@ function renderRoute(focus=false) {
     quiz=0; chosen=-1; main.innerHTML=learningPage(tr,lang); renderQuiz(); ecosystem('reef');
   } else if (route==='insights') {
     main.innerHTML=insightsPage(tr,lang); loadInsights();
+  } else if (route==='notebook') {
+    renderNotebook();
   } else if (route==='about') {
     main.innerHTML='<section class="wrap inner-page">'+heading(tr.eyebrow,tr.method,tr.methodIntro)+
       '<div class="lesson-grid"><article class="paper-panel"><h2>Natural Earth</h2><p>Public-domain 1:110m land polygons for the globe.</p><a class="text-link" href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth ↗</a></article>'+
@@ -189,6 +216,20 @@ document.addEventListener('click',e=>{
   if (b.hasAttribute('data-reset')) globe?.reset();
   if (b.dataset.viewerZoom) viewer?.zoom(Number(b.dataset.viewerZoom));
   if (b.hasAttribute('data-viewer-reset')) viewer?.reset();
+  if (b.dataset.bookmark && speciesIds.has(b.dataset.bookmark)) {
+    const id=b.dataset.bookmark, s=species.find(x=>x.id===id);
+    notebook=updateEntry(notebook,id,{saved:!notebook.entries[id]?.saved});
+    storeNotebook();
+    const box=document.querySelector('#notebook-action');
+    box.innerHTML=notebookAction(s,notebook,lang)+'<p id="notebook-status" class="subtle" role="status"></p>';
+    notebookStatus(); box.querySelector('[data-bookmark]')?.focus();
+  }
+  if (b.dataset.removeEntry && speciesIds.has(b.dataset.removeEntry)) {
+    if (window.confirm(confirmRemoval(lang))) {
+      notebook=removeEntry(notebook,b.dataset.removeEntry); storeNotebook(); renderNotebook(); notebookStatus();
+    }
+  }
+  if (b.hasAttribute('data-export-notebook')) exportNotebook();
   if (b.dataset.guide!==undefined) {
     const s=species.find(x=>x.id===getRoute().pathname.split('/')[2]);
     const box=document.querySelector('#specimen-guide'), index=Number(b.dataset.guide);
@@ -209,6 +250,13 @@ document.addEventListener('click',e=>{
   if (b.hasAttribute('data-next')) { quiz=(quiz+1)%3; chosen=-1; renderQuiz(); }
 });
 document.addEventListener('input',e=>{ if (e.target.id==='species-search') results(); });
+document.addEventListener('submit',e=>{
+  const form=e.target.closest('[data-note-form]');
+  if (!form || !speciesIds.has(form.dataset.noteForm)) return;
+  e.preventDefault();
+  notebook=updateEntry(notebook,form.dataset.noteForm,{note:new FormData(form).get('note')||''});
+  storeNotebook(); renderNotebook(); notebookStatus();
+});
 document.addEventListener('change',e=>{
   if (e.target.id==='habitat-filter') results();
   if (e.target.dataset.compare!==undefined) compareUpdate(Number(e.target.dataset.compare));

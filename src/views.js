@@ -110,7 +110,7 @@ export function speciesDetail(s,t,lang) {
     '<aside class="region-panel species-panel"><div class="panel-kicker">'+t.fieldNote+'</div><div class="panel-main"><h2>'+esc(s.name[lang])+'</h2>'+
     '<p>'+esc(s.note[lang])+'</p><h3>'+t.habitat+'</h3><p>'+esc(s.habitat[lang])+'</p></div>'+
     '<a class="action dark-action" href="'+s.source+'" target="_blank" rel="noreferrer">'+t.readSource+icon('diagonal')+'</a></aside></div>'+
-    '<p class="subtle">'+t.modelNote+'</p>'+
+    '<div id="notebook-action"></div><p class="subtle">'+t.modelNote+'</p>'+
     (s.model!==undefined?'<div id="specimen-guide">'+specimenGuide(s.model,lang)+'</div>':'')+
     (related.length?'<section class="learning-block"><div class="section-title"><span class="section-number">LINK /</span><h2>'+t.related+'</h2></div>'+
       '<p class="subtle">'+t.relatedNote+'</p><div class="related-list">'+related.map(x=>
