@@ -3,16 +3,16 @@ import { regions } from './data/regions.js';
 import { species } from './data/species.js';
 import { mountGlobe } from './globe.js';
 import { mountSpecimen } from './viewer.js';
-import { home, regionPanel, regionIndex, regionDetail, recordList, sampleChart, speciesIndex, speciesResults, speciesDetail, comparePage, compareItem, heading } from './views.js';
+import { home, regionPanel, regionIndex, regionDetail, recordList, sampleChart, speciesIndex, speciesResults, speciesDetail, comparePage, compareItem } from './views.js';
 import { learningPage, quizContent, ecosystemContent, progressContent, lessonButton } from './learning.js';
 import { LEARNING_KEY, normalizeProgress, toggleLesson, newQuiz, answerQuiz, moveQuiz } from './learning-state.js';
-import { icon } from './art.js';
 import { insightsPage, insightsDashboard, insightsError } from './insights.js';
 import { specimenGuide } from './specimen-guide.js';
 import { NOTEBOOK_KEY, emptyNotebook, normalizeNotebook, updateEntry, removeEntry, notebookMarkdown } from './notebook-state.js';
 import { notebookAction, notebookPage, notebookMessage, confirmRemoval } from './notebook.js';
 import { recordMap } from './record-map.js';
 import { selectSeries, seriesCsv } from './series.js';
+import { aboutPage } from './about.js';
 
 const main=document.querySelector('#main');
 let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=newQuiz(), learningProgress=[];
@@ -224,10 +224,7 @@ function renderRoute(focus=false) {
   } else if (route==='notebook') {
     renderNotebook();
   } else if (route==='about') {
-    main.innerHTML='<section class="wrap inner-page">'+heading(tr.eyebrow,tr.method,tr.methodIntro)+
-      '<div class="lesson-grid"><article class="paper-panel"><h2>Natural Earth</h2><p>Public-domain 1:110m land polygons for the globe.</p><a class="text-link" href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth ↗</a></article>'+
-      '<article class="paper-panel"><h2>OBIS</h2><p>Occurrence samples are drawn from broad study windows. Each record links to its dataset and license.</p><a class="text-link" href="https://manual.obis.org/access">OBIS methods ↗</a></article>'+
-      '<article class="paper-panel"><h2>Neritic</h2><p>Species descriptions are curated from linked scientific sources. Illustrations are interpretive.</p><a class="text-link" href="#/species">'+tr.browseSpecies+icon('arrow')+'</a></article></div></section>';
+    main.innerHTML=aboutPage(tr,lang);
   } else {
     location.hash='#/explore'; return;
   }
