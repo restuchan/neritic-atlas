@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.3.0
+
+### Added
+
+- A 3D Biology Museum with side-by-side specimen views, camera presets and optional movement.
+- Bilingual anatomy guides for the full 16-species collection.
+- An interactive biology lab covering heat exposure, food connections, habitat questions and OBIS field records.
+- Six study regions, bringing the atlas to 20 regions and six Indonesian windows.
+
+### Changed
+
+- Refined marine meshes with shell patterns, fin surfaces, skin details and movement suited to selected organisms.
+- Regional sample refresh now supports selecting individual regions.
+
+### Notes
+
+The models remain interpretive illustrations. The heat exercise is a conceptual calculation and cannot forecast coral bleaching. Sanganeb currently has no bundled reusable OBIS samples.
+
 ## 2.1.0
 
 ### Added
