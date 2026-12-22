@@ -1,0 +1,41 @@
+export const lessons=[
+  { id:'polyps', title:['Coral polyps','Polip karang'],
+    text:['Reef-building corals are colonies of small animals called polyps. They produce calcium carbonate skeletons. Many reef corals live with algae that provide energy through photosynthesis.',
+      'Karang pembangun terumbu merupakan koloni hewan kecil bernama polip. Polip menghasilkan kerangka kalsium karbonat. Banyak karang terumbu hidup bersama alga yang menyediakan energi melalui fotosintesis.'],
+    source:'https://oceanservice.noaa.gov/education/tutorial_corals/' },
+  { id:'seagrass', title:['Seagrass meadows','Padang lamun'],
+    text:['Seagrasses are flowering plants that live underwater. Their meadows provide shelter and feeding grounds for marine animals, including dugongs.',
+      'Lamun adalah tumbuhan berbunga yang hidup di bawah air. Padangnya menyediakan tempat berlindung dan makan bagi hewan laut, termasuk dugong.'],
+    source:'https://oceanservice.noaa.gov/facts/seagrass.html', link:'#/species/dugong' },
+  { id:'bleaching', title:['Coral bleaching','Pemutihan karang'],
+    text:['Heat stress can cause corals to lose their symbiotic algae. Bleached corals may survive, though prolonged stress can threaten their health.',
+      'Stres panas dapat membuat karang kehilangan alga simbiotiknya. Karang yang memutih dapat bertahan hidup, meski stres berkepanjangan dapat mengancam kesehatannya.'],
+    source:'https://oceanservice.noaa.gov/education/tutorial_corals/coral02_zooxanthellae.html', link:'#/insights' },
+  { id:'mangroves', title:['Mangrove roots','Akar mangrove'],
+    text:['Mangrove roots slow tidal water and help fine sediment settle. The spaces among the roots offer food and shelter to fish and other organisms.',
+      'Akar mangrove memperlambat air pasang surut dan membantu pengendapan sedimen halus. Celah akar menyediakan makanan dan perlindungan bagi ikan dan organisme lain.'],
+    source:'https://oceanservice.noaa.gov/facts/mangroves.html', link:'#/species/mud-crab' },
+  { id:'upwelling', title:['Ocean upwelling','Upwelling laut'],
+    text:['When surface water moves away, deeper, colder water can rise to replace it. Nutrients carried upward can support productive surface waters.',
+      'Saat air permukaan bergerak menjauh, air yang lebih dalam dan dingin dapat naik menggantikannya. Nutrien yang terbawa dapat mendukung produktivitas perairan permukaan.'],
+    source:'https://oceanservice.noaa.gov/facts/upwelling.html' },
+  { id:'occurrences', title:['Reading occurrence records','Membaca catatan observasi'],
+    text:['An occurrence record describes a taxon at a place and time. A small collection of records cannot show how many species live in a region. Check dates, coordinates and dataset context when reading a record.',
+      'Catatan kemunculan menggambarkan takson pada tempat dan waktu tertentu. Sekumpulan kecil catatan tidak menunjukkan jumlah spesies yang hidup di wilayah tersebut. Periksa tanggal, koordinat, dan konteks dataset saat membaca catatan.'],
+    source:'https://manual.obis.org/', link:'#/regions' }
+];
+
+export const questions=[
+  { q:['What are coral polyps?','Apa itu polip karang?'], a:[['Small animals','Hewan kecil'],['Marine plants','Tumbuhan laut'],['Mineral crystals','Kristal mineral']], correct:0,
+    why:['Polyps are individual animals that can form a coral colony.','Polip adalah hewan individu yang dapat membentuk koloni karang.'] },
+  { q:['Which animal grazes on seagrass?','Hewan mana yang memakan lamun?'], a:[['Giant manta ray','Pari manta raksasa'],['Dugong','Dugong'],['Staghorn coral','Karang tanduk rusa']], correct:1,
+    why:['Dugongs feed on seagrass in shallow coastal meadows.','Dugong memakan lamun di padang lamun pesisir yang dangkal.'] },
+  { q:['What can cause coral bleaching?','Apa yang dapat menyebabkan pemutihan karang?'], a:[['Heat stress','Stres panas'],['Normal growth alone','Pertumbuhan normal saja'],['A change of name','Perubahan nama']], correct:0,
+    why:['Heat stress can disrupt the relationship between corals and their symbiotic algae.','Stres panas dapat mengganggu hubungan karang dengan alga simbiotiknya.'] },
+  { q:['What can mangrove roots help settle?','Apa yang dapat diendapkan oleh akar mangrove?'], a:[['Fine sediment','Sedimen halus'],['Ocean currents','Arus laut'],['Coral polyps','Polip karang']], correct:0,
+    why:['Roots slow tidal water, allowing fine particles to settle.','Akar memperlambat air pasang surut sehingga partikel halus mengendap.'] },
+  { q:['What can rise during upwelling?','Apa yang dapat naik saat upwelling?'], a:[['Cold, nutrient-rich water','Air dingin kaya nutrien'],['Only warm surface water','Hanya air permukaan hangat'],['Dry sand','Pasir kering']], correct:0,
+    why:['Deeper water can replace displaced surface water and carry nutrients upward.','Air dari kedalaman dapat menggantikan air permukaan yang berpindah dan membawa nutrien ke atas.'] },
+  { q:['What does a small occurrence sample show?','Apa yang ditunjukkan sampel kecil catatan observasi?'], a:[['Every species in a region','Semua spesies di wilayah'],['Selected records at places and times','Catatan terpilih pada tempat dan waktu'],['Total population size','Jumlah populasi total']], correct:1,
+    why:['A sample documents selected occurrences and cannot establish total biodiversity.','Sampel mendokumentasikan kemunculan terpilih dan tidak menetapkan total biodiversitas.'] }
+];
