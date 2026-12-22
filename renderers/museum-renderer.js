@@ -7,6 +7,11 @@ const cache=new Map();
 const coral=new Set(['staghorn','elkhorn','brain']);
 const rates={'manta':1.6,'reef-manta':1.8,'dugong':1.5,'green-turtle':1.5,'hawksbill':1.5,
   'whale-shark':2.1,'clownfish':3.1,'humphead-wrasse':2.4,'marine-iguana':2.1};
+function perspective(id) {
+  if (['manta','reef-manta'].includes(id)) return [-1.2,5.3,4.1];
+  if (['green-turtle','hawksbill','day-octopus','blue-sea-star','mud-crab'].includes(id)) return [-2.3,4.1,5];
+  return [-2.3,1.8,5.9];
+}
 
 function disposeScene(scene) {
   const geometries=new Set(),materials=new Set(),textures=new Set();
@@ -52,7 +57,7 @@ export async function mountGLB(canvas,id,onPlayChange) {
     renderer.toneMappingExposure=1.28;
     const scene=new THREE.Scene();
     const camera=new THREE.PerspectiveCamera(34,1,.1,100);
-    camera.position.set(-2.3,1.8,5.9);
+    camera.position.set(...perspective(id));
     scene.add(new THREE.HemisphereLight(0xc4e8ee,0x697761,2.15));
     function light(color,intensity,x,y,z) {
       const l=new THREE.DirectionalLight(color,intensity);
@@ -101,7 +106,7 @@ export async function mountGLB(canvas,id,onPlayChange) {
     }
     function view(name) {
       const d=camera.position.distanceTo(controls.target);
-      const directions={side:[-2.3,1.8,5.9],top:[0,1,.0001],front:[-1,0,0],underside:[0,-1,.0001]};
+      const directions={side:perspective(id),top:[0,1,.0001],front:[-1,0,0],underside:[0,-1,.0001]};
       if (!directions[name]) return;
       camera.position.copy(new THREE.Vector3(...directions[name]).normalize().multiplyScalar(d).add(controls.target));
       controls.update(); render();
@@ -112,7 +117,7 @@ export async function mountGLB(canvas,id,onPlayChange) {
       camera.position.copy(controls.target).add(offset); controls.update(); render();
     }
     function reset() {
-      time=0; pose(0); camera.position.set(-2.3,1.8,5.9);
+      time=0; pose(0); camera.position.set(...perspective(id));
       controls.target.set(0,0,0); controls.update(); render();
     }
     function key(e) {
