@@ -2,6 +2,7 @@ import { regions } from './data/regions.js';
 import { species, groups } from './data/species.js';
 import { icon, contours, organismArt } from './art.js';
 import { specimenGuide } from './specimen-guide.js';
+import { habitatLabels, habitatsFor, relatedSpecies } from './data/habitats.js';
 
 export const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = n => String(n+1).padStart(2,'0');
@@ -79,17 +80,20 @@ export function sampleChart(records,t) {
   return '<div class="sample-chart"><div class="eyebrow">'+t.sampleYears+'</div><div class="chart-bars">'+
     entries.map(([year,n])=>'<div class="chart-item"><span>'+n+'</span><i style="height:'+(n/max*55)+'px"></i><small>'+year+'</small></div>').join('')+'</div></div>';
 }
-export function speciesIndex(t) {
+export function speciesIndex(t,lang=0) {
   return '<section class="wrap inner-page">'+heading(t.eyebrow,t.catalog,t.catalogIntro)+
     '<div class="catalog-tools"><label class="search-label"><span>'+t.search+'</span><input id="species-search" type="search" placeholder="'+t.search+'" autocomplete="off"></label>'+
     '<div class="filters" role="group" aria-label="'+t.species+'">'+['all',...groups].map(g=>
       '<button type="button" data-group="'+g+'" aria-pressed="'+(g==='all')+'">'+t[g]+'</button>').join('')+'</div></div>'+
+    '<label class="search-label habitat-filter"><span>'+t.habitatFilter+'</span><select id="habitat-filter"><option value="all">'+t.allHabitats+'</option>'+
+    Object.entries(habitatLabels).map(([id,names])=>'<option value="'+id+'">'+esc(names[lang])+'</option>').join('')+'</select></label>'+
     '<a class="text-link compare-link" href="#/compare">'+t.compare+icon('arrow')+'</a>'+
     '<div id="species-results" aria-live="polite"></div></section>';
 }
-export function speciesResults(t,lang,query='',group='all') {
-  const q=query.trim().toLowerCase();
-  const filtered=species.filter(s=>(group==='all'||s.group===group)&&[...s.name,s.scientific].some(n=>n.toLowerCase().includes(q)));
+export function speciesResults(t,lang,query='',group='all',habitat='all') {
+  const q=query.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const filtered=species.filter(s=>(group==='all'||s.group===group)&&(habitat==='all'||habitatsFor(s.id).includes(habitat))&&
+    [...s.name,s.scientific].some(n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q)));
   return '<div class="result-count">'+filtered.length+' '+t.results+'</div>'+
     (filtered.length?'<div class="species-grid">'+filtered.map((s,i)=>
       '<a class="species-card" href="#/species/'+s.id+'"><div class="species-art">'+organismArt(s)+'</div>'+
@@ -97,6 +101,7 @@ export function speciesResults(t,lang,query='',group='all') {
       '<span class="card-arrow">'+icon('diagonal')+'</span></a>').join('')+'</div>':'<p class="subtle">'+t.noResults+'</p>');
 }
 export function speciesDetail(s,t,lang) {
+  const related=relatedSpecies(s,species).slice(0,3);
   return '<section class="wrap inner-page"><a class="back-link" href="#/species">'+icon('left')+t.backSpecies+'</a>'+
     heading(t[s.group],esc(s.name[lang]),'<i>'+esc(s.scientific)+'</i>')+
     '<div class="explorer-layout"><div class="specimen-stage">'+(s.model!==undefined?
@@ -106,7 +111,10 @@ export function speciesDetail(s,t,lang) {
     '<p>'+esc(s.note[lang])+'</p><h3>'+t.habitat+'</h3><p>'+esc(s.habitat[lang])+'</p></div>'+
     '<a class="action dark-action" href="'+s.source+'" target="_blank" rel="noreferrer">'+t.readSource+icon('diagonal')+'</a></aside></div>'+
     '<p class="subtle">'+t.modelNote+'</p>'+
-    (s.model!==undefined?'<div id="specimen-guide">'+specimenGuide(s.model,lang)+'</div>':'')+'</section>';
+    (s.model!==undefined?'<div id="specimen-guide">'+specimenGuide(s.model,lang)+'</div>':'')+
+    (related.length?'<section class="learning-block"><div class="section-title"><span class="section-number">LINK /</span><h2>'+t.related+'</h2></div>'+
+      '<p class="subtle">'+t.relatedNote+'</p><div class="related-list">'+related.map(x=>
+        '<a class="small-button" href="#/species/'+x.id+'">'+esc(x.name[lang])+icon('arrow')+'</a>').join('')+'</div></section>':'')+'</section>';
 }
 
 export function comparePage(t) {

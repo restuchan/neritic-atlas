@@ -49,7 +49,7 @@ function selectRegion(r,focusStep) {
 }
 function results() {
   const box=document.querySelector('#species-results');
-  if (box) box.innerHTML=speciesResults(t(),lang,document.querySelector('#species-search').value,group);
+  if (box) box.innerHTML=speciesResults(t(),lang,document.querySelector('#species-search').value,group,document.querySelector('#habitat-filter').value);
 }
 function compareUpdate(i) {
   const select=document.querySelector('[data-compare="'+i+'"]');
@@ -146,7 +146,7 @@ function renderRoute(focus=false) {
     document.querySelectorAll('[data-zoom],[data-reset]').forEach(b=>b.disabled=false);
   } else if (route==='species' && parts[1]) {
     const s=species.find(x=>x.id===parts[1]);
-    main.innerHTML=s?speciesDetail(s,tr,lang):speciesIndex(tr);
+    main.innerHTML=s?speciesDetail(s,tr,lang):speciesIndex(tr,lang);
     if (s && s.model!==undefined) {
       const canvas=document.querySelector('#coral-viewer');
       viewer=mountSpecimen(canvas,s.model);
@@ -154,7 +154,7 @@ function renderRoute(focus=false) {
     }
     if (!s) { group='all'; results(); }
   } else if (route==='species') {
-    group='all'; main.innerHTML=speciesIndex(tr); results();
+    group='all'; main.innerHTML=speciesIndex(tr,lang); results();
   } else if (route==='regions' && parts[1]) {
     const r=regions.find(x=>x.id===parts[1]);
     main.innerHTML=r?regionDetail(r,tr,lang):regionIndex(tr);
@@ -210,6 +210,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{ if (e.target.id==='species-search') results(); });
 document.addEventListener('change',e=>{
+  if (e.target.id==='habitat-filter') results();
   if (e.target.dataset.compare!==undefined) compareUpdate(Number(e.target.dataset.compare));
   if (e.target.id==='heat-station'||e.target.id==='heat-metric') {
     const id=e.target.id;

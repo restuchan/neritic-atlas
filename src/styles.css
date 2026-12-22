@@ -146,6 +146,8 @@ h1 { font:400 clamp(49px,5.5vw,88px)/.98 var(--serif); letter-spacing:-.065em; m
 .chart-item i { display:block; width:24px; background:#78b9a4; border-radius:2px 2px 0 0; }
 .notice { color:#f0cf9b; }
 .catalog-tools { display:flex; align-items:end; gap:18px; justify-content:space-between; flex-wrap:wrap; margin:25px 0 12px; }
+.habitat-filter { max-width:320px; margin:12px 0; }
+.related-list { display:flex; flex-wrap:wrap; gap:8px; }
 .search-label { display:flex; flex-direction:column; gap:7px; color:var(--muted); font-size:13px; }
 .search-label input,.search-label select { background:#17343a; border:1px solid #49656a; color:var(--text); padding:12px 14px; border-radius:3px; min-width:min(320px,100%); }
 .filters { display:flex; flex-wrap:wrap; gap:6px; }
