@@ -2,3 +2,6 @@ node_modules/
 dist/
 .vercel/
 *.log
+.model-venv/
+__pycache__/
+src/museum-renderer.js
