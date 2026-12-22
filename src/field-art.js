@@ -1,5 +1,17 @@
 // Original line illustrations for the second collection.
 export function fieldArt(id) {
+  if (id==='mud-crab') {
+    let legs='';
+    for (let i=0;i<4;i++) {
+      const y=63+i*10;
+      legs+='<path d="M82 '+y+'Q57 '+(y-10)+' 43 '+(y+4)+'L25 '+(y+18)+'Q42 '+(y+15)+' 53 '+(y+8)+'L83 '+(y+6)+'Z"/>'+
+        '<path d="M158 '+y+'Q183 '+(y-10)+' 197 '+(y+4)+'L215 '+(y+18)+'Q198 '+(y+15)+' 187 '+(y+8)+'L157 '+(y+6)+'Z"/>';
+    }
+    return legs+'<path d="M81 66Q61 56 58 39L44 29Q36 36 46 48L57 51Q53 34 62 27Q72 37 70 51L91 60Z"/>'+
+      '<path d="M159 66Q179 56 182 39L196 29Q204 36 194 48L183 51Q187 34 178 27Q168 37 170 51L149 60Z"/>'+
+      '<path d="M75 72Q76 52 98 49Q120 43 142 49Q164 52 165 72L157 97Q120 113 83 97Z"/>'+
+      '<path d="M88 64q32-17 64 0m-49-14-4-7m38 7 4-7" fill="none"/><circle cx="99" cy="43" r="3"/><circle cx="141" cy="43" r="3"/>';
+  }
   if (id==='whale-shark') {
     let spots='';
     for (let row=0;row<5;row++) for (let col=0;col<12;col++) {

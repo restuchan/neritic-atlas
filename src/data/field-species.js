@@ -34,5 +34,10 @@ export const fieldSpecies = [
     habitat:['Indo-Pacific reef flats and lagoons','Rataan terumbu dan laguna Indo-Pasifik'],
     note:['This sea star is often bright blue. Small juveniles can shelter beneath rubble or within reef structure.',
       'Bintang laut ini sering berwarna biru terang. Individu muda dapat berlindung di bawah pecahan karang atau dalam struktur terumbu.'],
-    source:'https://lifg.australian.museum/Group.html?groupId=RtcVGxAf', regions:[] }
+    source:'https://lifg.australian.museum/Group.html?groupId=RtcVGxAf', regions:[] },
+  { id:'mud-crab', name:['Giant mud crab','Kepiting bakau'], scientific:'Scylla serrata', group:'invertebrates',
+    habitat:['Mangrove creeks and estuarine mud','Sungai pasang surut bakau dan lumpur estuari'],
+    note:['The crab uses muddy mangrove creeks and can shelter in burrows. Its rear legs are adapted for swimming.',
+      'Kepiting ini hidup di sungai berlumpur di kawasan bakau dan dapat berlindung di liang. Kaki belakangnya membantu berenang.'],
+    source:'https://lifg.australian.museum/Group.html?groupId=m33Hxilu', regions:[] }
 ];
