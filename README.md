@@ -21,8 +21,8 @@ The development server runs at http://127.0.0.1:4173. Production files are writt
 
 - **Ocean Explorer** — rotate and zoom the globe, select a featured region, or open its regional brief.
 - **Species Atlas** — search and filter 16 curated organisms by group and habitat, open species notes, discover related entries and compare two species. The field collection includes original schematic illustrations.
-- **Specimen viewer** — rotate and zoom original procedural coral illustrations. Interactive colony guides explain selected features using separate, simplified diagrams. Other organisms use schematic illustrations.
-- **Regions** — explore five study windows, including Raja Ampat and Wakatobi. Locate attributed OBIS samples on a coordinate map or request a fresh sample.
+- **Specimen viewer** — rotate and zoom original procedural 3D illustrations for all 16 species. Coral guides explain selected features using separate, simplified diagrams. Models are interpretive, not anatomical measurements.
+- **Regions** — explore 14 study windows, including five in Indonesia. Locate attributed OBIS samples on a coordinate map or request a fresh sample. Sample availability varies by region.
 - **Learn** — read six sourced field lessons, track completed lessons, explore habitats, take a scored quiz and browse the glossary.
 - **Ocean insights** — compare NOAA Coral Reef Watch regional virtual stations over 12 or 24 months. Select a measure, inspect monthly tables and download the displayed series as CSV.
 - **Field notebook** — bookmark species, write notes and export the collection as Markdown. Notes and lesson progress stay in the current browser.
