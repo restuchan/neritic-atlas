@@ -16,6 +16,7 @@ import { aboutPage } from './about.js';
 import { organismArt } from './art.js';
 import { museumControls, museumPage, museumNote, anatomyGuide } from './museum.js';
 import { newLabState, labPage, labContent, heatResult } from './lab.js';
+import { createAdvancedState, mountAdvancedLab } from './advanced-lab.js';
 
 const main=document.querySelector('#main');
 let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=newQuiz(), learningProgress=[];
@@ -25,6 +26,8 @@ let notebook=emptyNotebook(), notebookStorage=true;
 let recordView=null, landPromise, mapLand=null;
 const museumViewers=[null,null];
 const lab=newLabState();
+const advancedState=createAdvancedState({getItem:key=>localStorage.getItem(key)});
+let advancedLab=null;
 let labSamples=null, labFailed=false;
 const speciesIds=new Set(species.map(s=>s.id));
 try { notebook=normalizeNotebook(JSON.parse(localStorage.getItem(NOTEBOOK_KEY)||'null'),speciesIds); }
@@ -66,7 +69,7 @@ function updateShell(route) {
   document.documentElement.lang=lang?'id':'en';
   document.querySelectorAll('[data-nav]').forEach(a=>{
     a.textContent=t()[a.dataset.nav];
-    const active=route===a.dataset.nav||(route==='compare'&&a.dataset.nav==='species');
+    const active=route===a.dataset.nav||(route==='compare'&&a.dataset.nav==='species')||(route==='lab-basics'&&a.dataset.nav==='lab');
     a.classList.toggle('active',active);
     if (active) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
   });
@@ -139,7 +142,7 @@ async function loadLabRecords() {
   if (labSamples) { renderLab(); return; }
   labFailed=false;
   try { labSamples=await loadSamples(); } catch { labFailed=true; }
-  if (getRoute().pathname==='/lab' && lab.module==='field') renderLab();
+  if (getRoute().pathname==='/lab-basics' && lab.module==='field') renderLab();
 }
 function renderQuiz() {
   const el=document.querySelector('#quiz-content');
@@ -155,12 +158,15 @@ function loadSamples() {
   }).catch(e=>{ samplesPromise=null; throw e; });
   return samplesPromise;
 }
-async function loadInsights() {
+function loadHeatSnapshot() {
   if (!heatPromise) heatPromise=fetch('/data/reef-heat.json').then(r=>{
     if (!r.ok) throw new Error('NOAA snapshot unavailable'); return r.json();
   }).catch(e=>{ heatPromise=null; throw e; });
+  return heatPromise;
+}
+async function loadInsights() {
   try {
-    heatStations=await heatPromise;
+    heatStations=await loadHeatSnapshot();
     renderInsights();
   } catch {
     const el=document.querySelector('#heat-dashboard');
@@ -236,6 +242,7 @@ async function refreshRecords(r,button) {
   }
 }
 function renderRoute(focus=false) {
+  advancedLab?.destroy(); advancedLab=null;
   globe?.destroy(); viewer?.destroy(); globe=null; viewer=null; recordView=null; recordsRequest++;
   museumViewers.forEach((v,i)=>{ v?.destroy(); museumViewers[i]=null; });
   const url=getRoute(), parts=url.pathname.split('/').filter(Boolean), route=parts[0]||'explore';
@@ -268,6 +275,8 @@ function renderRoute(focus=false) {
     main.innerHTML=museumPage(species,lang);
     [0,1].forEach(i=>mountMuseumSlot(i,species[i].id));
   } else if (route==='lab') {
+    advancedLab=mountAdvancedLab(main,lang,regions,advancedState,loadSamples,loadHeatSnapshot);
+  } else if (route==='lab-basics') {
     main.innerHTML=labPage(lab,lang,regions);
     if (lab.module==='field') loadLabRecords();
   } else if (route==='regions' && parts[1]) {
