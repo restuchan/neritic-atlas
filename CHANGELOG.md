@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.5.0
+
+### Added
+
+- An ecosystem studio with three habitats, adjustable inputs, time playback and food-web tracing.
+- A coral heat illustration, guided OBIS expeditions and NOAA station comparisons with CSV export.
+- Six bilingual challenges across three levels and a local research notebook with reusable scenario snapshots and Markdown export.
+- Responsive lab layouts, accessible chart descriptions and tests for the simulation and research flows.
+
+### Notes
+
+- Ecosystem rates and heat illustrations are teaching assumptions. They do not forecast population changes or calculate NOAA Degree Heating Weeks.
+
 ## 2.4.0
 
 ### Added

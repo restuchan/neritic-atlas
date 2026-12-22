@@ -6,7 +6,7 @@ The production atlas is available at [neritic.vercel.app](https://neritic.vercel
 
 ## Local development
 
-Node.js 20 or newer is required. The project has no third-party runtime dependencies.
+Node.js 20 or newer is required. The 3D museum uses Three.js and is bundled with esbuild.
 
 ~~~sh
 npm run dev
@@ -22,7 +22,7 @@ The development server runs at http://127.0.0.1:4173. Production files are writt
 - **Ocean Explorer** — rotate and zoom the globe, select a featured region, or open its regional brief.
 - **Species Atlas** — search and filter 16 curated organisms by group and habitat, open species notes, discover related entries and compare two species. The field collection includes original schematic illustrations.
 - **3D Biology Museum** — explore 16 original Blender-generated GLB specimens with PBR materials, orbit controls, camera presets and optional movement. Compare two specimens side by side. Species pages include bilingual anatomy guides and coral colony diagrams. Models are interpretive and displayed at normalized sizes. A procedural WebGL view is available if GLB loading or WebGL 2 fails.
-- **Interactive Biology Lab** — adjust a conceptual heat-exposure exercise, explore feeding links, answer habitat questions and practice reading rounded OBIS coordinates. The heat exercise does not calculate NOAA Degree Heating Weeks or predict bleaching.
+- **Interactive Biology Lab** — explore three ecosystem scenarios with time playback, food-web tracing and a representative 3D specimen. Investigate coral heat, practice reading OBIS field records, compare NOAA observations, complete tiered challenges and save hypotheses in a local research notebook. The original guided exercises remain available from the lab.
 - **Regions** — explore 20 study windows, including six in Indonesia. Locate attributed OBIS samples on a coordinate map or request a fresh sample. Sample availability varies by region. Sanganeb has no bundled reusable samples.
 - **Learn** — read six sourced field lessons, track completed lessons, explore habitats, take a scored quiz and browse the glossary.
 - **Ocean insights** — compare NOAA Coral Reef Watch regional virtual stations over 12 or 24 months. Select a measure, inspect monthly tables and download the displayed series as CSV.
@@ -42,6 +42,8 @@ Ocean insights uses NOAA Coral Reef Watch 5 km Regional Virtual Station files fo
 Run `powershell -NoProfile -File scripts/refresh-noaa.ps1` to refresh the series. An optional `-ThroughDate YYYY-MM-DD` limits the last included day.
 
 Scientific descriptions link to NOAA Fisheries, UNESCO, the Florida Museum, FishBase, WWF and Galápagos Conservancy. Illustrations are interpretive and are unsuitable for identification or measurement.
+
+The lab's ecosystem simulation uses bounded relative indices for resources, consumers and predators over 24 monthly steps. Habitat-specific rates are illustrative assumptions. The food webs are simplified examples of possible feeding links. The coral exercise multiplies positive temperature anomaly by weeks and uses schematic colors. It does not compute NOAA Degree Heating Weeks or predict bleaching. Field tasks use the displayed rounded OBIS samples. Research entries store the scenario and its calculated result in the current browser and can be exported as Markdown.
 
 ## 3D specimens
 
@@ -64,7 +66,12 @@ src/
   models/               Original GLB specimens
   marine-models.js      Procedural marine specimen meshes
   museum.js             Museum comparison and anatomy guides
-  lab.js                Conceptual ecology exercises and field records
+  lab.js                Original guided ecology exercises
+  advanced-lab.js      Interactive lab and local research notebook
+  lab-simulation.js     Illustrative ecosystem and heat calculations
+  lab-research.js       Food webs, challenges and research entries
+  lab-plots.js          Accessible SVG charts and food-web diagrams
+  lab-studio.css        Responsive lab styling
   art.js                Original schematic illustrations
   field-art.js          Additional species illustrations
   learning.js           Lessons, ecosystem notes and quiz
