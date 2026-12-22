@@ -12,8 +12,9 @@ test('every non-coral species has a finite 3D mesh',()=>{
     assert.ok(mesh.every(Number.isFinite),id);
   }
 });
-test('phase four includes fourteen distinct study windows',()=>{
-  assert.equal(regions.length,14);
-  assert.equal(new Set(regions.map(r=>r.id)).size,14);
+test('phase five includes twenty distinct study windows and six in Indonesia',()=>{
+  assert.equal(regions.length,20);
+  assert.equal(new Set(regions.map(r=>r.id)).size,20);
+  assert.equal(regions.filter(r=>r.country==='Indonesia').length,6);
   for (const r of regions) assert.ok(r.bounds[0]<r.bounds[2]&&r.bounds[1]<r.bounds[3]);
 });
