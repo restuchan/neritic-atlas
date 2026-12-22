@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.6.0
+
+### Added
+
+- Four Smithsonian Open Access preserved-specimen scans with collection links and source selection.
+- A studio reflection environment and on-demand Draco decoding for scanned meshes.
+
+### Changed
+
+- Rebuilt all 16 interpretive models with refined fins, surfaces, pigmentation and anatomical details.
+- Documented the distinction between preserved scans and reconstructed living illustrations.
+
 ## 2.5.0
 
 ### Added
