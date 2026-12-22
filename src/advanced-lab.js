@@ -230,7 +230,7 @@ export function mountAdvancedLab(root,lang,regions,state,loadSamples,loadHeat) {
       '<p>'+tr('Snapshot of the current ecosystem scenario','Ringkasan skenario ekosistem saat ini')+'</p>'+
       '<div class="adv-snapshot"><strong>'+esc(p(h.name))+'</strong><span>'+tr('Pressure','Tekanan')+' '+s.pressure+' · '+tr('Recovery','Pemulihan')+' '+s.recovery+' · '+tr('Food','Makanan')+' '+s.food+'</span>'+
       '<span>'+tr('Month 24 indices','Indeks bulan 24')+' · '+[m.resource,m.consumer,m.predator].join(' / ')+'</span></div>'+
-      link('#/lab',tr('Edit scenario in ecosystem studio','Ubah skenario di studio ekosistem'))+form,'adv-controls')+
+      '<button type="button" data-adv-tab="ecosystem">'+tr('Edit scenario in ecosystem studio','Ubah skenario di studio ekosistem')+' →</button>'+form,'adv-controls')+
       '</div><div>'+panel(tr('Saved hypotheses','Hipotesis tersimpan'),
       '<div class="adv-actions"><button type="button" data-adv-export '+(!state.entries.length?'disabled':'')+'>'+tr('Export Markdown','Ekspor Markdown')+'</button></div>'+
       note(state.persistent?tr('Saved in this browser on this device.','Tersimpan di browser pada perangkat ini.'):

@@ -109,6 +109,10 @@ test('lab sections, controls and local research flow render together',async()=>{
     click({advChallengeAnswer:'0'});
     assert.equal(state.answers[0],0);
     click({advTab:'research'});
+    assert.match(root.innerHTML,/data-adv-tab="ecosystem"/);
+    click({advTab:'ecosystem'});
+    assert.equal(state.tab,'ecosystem');
+    click({advTab:'research'});
     for (const [key,value] of Object.entries({question:'What changes?',prediction:'Resources fall',notes:'Test'}))
       events.input({target:{dataset:{advDraft:key},value}});
     events.submit({target:{hasAttribute:k=>k==='data-adv-research-form'},preventDefault(){}});
