@@ -1,41 +1,31 @@
 import { icon } from './art.js';
 import { heading, esc } from './views.js';
+import { lessons, questions } from './data/learning-content.js';
+import { quizScore } from './learning-state.js';
 
-const lessons=[
-  {
-    title:['Coral polyps','Polip karang'],
-    text:['A coral colony is made of small animals called polyps. Reef-building corals produce hard calcium carbonate skeletons. Many receive energy from algae living in their tissues.',
-      'Koloni karang terdiri dari hewan kecil bernama polip. Karang pembangun terumbu menghasilkan kerangka kalsium karbonat. Banyak karang memperoleh energi dari alga di jaringannya.'],
-    source:'https://coralreef.noaa.gov/digital-corals/visual-media/infographics/what-makes-coral-reef'
-  },
-  {
-    title:['Seagrass meadows','Padang lamun'],
-    text:['Seagrasses are flowering plants that live underwater. Their meadows provide shelter and feeding grounds for marine animals, including dugongs.',
-      'Lamun adalah tumbuhan berbunga yang hidup di bawah air. Padangnya menyediakan tempat berlindung dan makan bagi hewan laut, termasuk dugong.'],
-    source:'https://www.worldwildlife.org/species/dugong/'
-  },
-  {
-    title:['Coral bleaching','Pemutihan karang'],
-    text:['Heat stress can cause corals to lose their symbiotic algae. A bleached coral may survive, but prolonged stress can threaten its health.',
-      'Stres panas dapat membuat karang kehilangan alga simbiotiknya. Karang yang memutih dapat bertahan hidup, tetapi stres berkepanjangan dapat mengancam kesehatannya.'],
-    source:'https://oceanservice.noaa.gov/education/tutorial_corals/coral02_zooxanthellae.html'
-  }
-];
-const questions=[
-  { q:['What are coral polyps?','Apa itu polip karang?'], a:[['Small animals','Hewan kecil'],['Marine plants','Tumbuhan laut'],['Mineral crystals','Kristal mineral']], correct:0 },
-  { q:['Which animal grazes on seagrass?','Hewan mana yang memakan lamun?'], a:[['Giant manta ray','Pari manta raksasa'],['Dugong','Dugong'],['Staghorn coral','Karang tanduk rusa']], correct:1 },
-  { q:['What can cause coral bleaching?','Apa yang dapat menyebabkan pemutihan karang?'], a:[['Heat stress','Stres panas'],['Normal growth alone','Pertumbuhan normal saja'],['A change of name','Perubahan nama']], correct:0 }
-];
 const glossary=[
   [['Polyp','Polip'],['An individual coral animal.','Hewan individu penyusun koloni karang.']],
   [['Symbiosis','Simbiosis'],['A close association between different organisms.','Hubungan erat antara organisme berbeda.']],
   [['Occurrence','Kemunculan'],['A record of an organism at a place and time.','Catatan organisme pada tempat dan waktu tertentu.']],
   [['Seagrass','Lamun'],['A flowering plant adapted to marine environments.','Tumbuhan berbunga yang beradaptasi dengan lingkungan laut.']]
 ];
-export function learningPage(t,lang) {
+export function progressContent(progress,lang) {
+  const title=lang?'Progres belajar':'Learning progress';
+  return '<div class="learning-progress"><span>'+title+' · '+progress.length+' / '+lessons.length+'</span>'+
+    '<progress value="'+progress.length+'" max="'+lessons.length+'" aria-label="'+title+'"></progress></div>';
+}
+export function lessonButton(id,completed,lang) {
+  const label=lang?(completed?'Selesai dipelajari':'Tandai selesai'):(completed?'Completed':'Mark complete');
+  return '<button class="small-button lesson-toggle" type="button" data-lesson="'+id+'" aria-pressed="'+completed+'">'+label+'</button>';
+}
+export function learningPage(t,lang,progress=[]) {
   return '<section class="wrap inner-page">'+heading(t.eyebrow,t.learning,t.learningIntro)+
     '<div class="section-bar"><div class="section-title"><span class="section-number">01 /</span><h2>'+t.lessons+'</h2></div></div>'+
-    '<div class="lesson-grid">'+lessons.map((l,i)=>'<article class="paper-panel lesson"><div class="eyebrow">FIELD NOTE / 0'+(i+1)+'</div><h2>'+esc(l.title[lang])+'</h2><p>'+esc(l.text[lang])+'</p><a class="text-link" href="'+l.source+'" target="_blank" rel="noreferrer">'+t.readSource+icon('diagonal')+'</a></article>').join('')+'</div>'+
+    '<div id="lesson-progress">'+progressContent(progress,lang)+'</div>'+
+    '<div class="lesson-grid">'+lessons.map((l,i)=>'<article class="paper-panel lesson"><div class="eyebrow">FIELD NOTE / 0'+(i+1)+'</div><h2>'+esc(l.title[lang])+'</h2><p>'+esc(l.text[lang])+'</p>'+
+      '<a class="text-link" href="'+l.source+'" target="_blank" rel="noreferrer">'+t.readSource+icon('diagonal')+'</a>'+
+      (l.link?'<a class="text-link" href="'+l.link+'">'+(lang?'Jelajahi di atlas':'Explore in atlas')+icon('arrow')+'</a>':'')+
+      '<div class="lesson-action">'+lessonButton(l.id,progress.includes(l.id),lang)+'</div></article>').join('')+'</div>'+
     '<section class="learning-block"><div class="section-title"><span class="section-number">02 /</span><h2>'+t.ecosystems+'</h2></div><p class="subtle">'+t.ecosystemIntro+'</p>'+
     '<div class="filters" role="group" aria-label="'+t.habitats+'">'+['reef','mangrove','seagrass'].map((key,i)=>'<button type="button" data-ecosystem="'+key+'" aria-pressed="'+(i===0)+'">'+t[key]+'</button>').join('')+'</div><div id="ecosystem-content"></div></section>'+
     '<section class="learning-block"><div class="section-title"><span class="section-number">03 /</span><h2>'+t.quiz+'</h2></div><div id="quiz-content"></div></section>'+
@@ -64,10 +54,14 @@ export function ecosystemContent(key,t,lang) {
   return '<article class="paper-panel ecosystem-panel"><div class="eyebrow">'+t.habitats+'</div><h3>'+t[key]+'</h3><p>'+esc(text[lang])+'</p>'+
     '<a class="text-link" href="'+source+'" target="_blank" rel="noreferrer">'+t.readSource+icon('diagonal')+'</a></article>';
 }
-export function quizContent(t,lang,index,chosen=-1) {
-  const q=questions[index];
+export function quizContent(t,lang,state) {
+  if (state.complete) return '<div class="quiz-box"><div class="eyebrow">'+(lang?'Selesai':'Complete')+'</div>'+
+    '<h3>'+(lang?'Skor':'Score')+' '+quizScore(state)+' / '+questions.length+'</h3>'+
+    '<button class="small-button" type="button" data-quiz-restart>'+(lang?'Ulangi kuis':'Restart quiz')+'</button></div>';
+  const {index,answers}=state, chosen=answers[index]??-1, q=questions[index];
   return '<div class="quiz-box"><div class="eyebrow">0'+(index+1)+' / 0'+questions.length+'</div><h3>'+esc(q.q[lang])+'</h3>'+
     '<div class="quiz-options">'+q.a.map((a,i)=>'<button type="button" data-answer="'+i+'" aria-pressed="'+(i===chosen)+'">'+esc(a[lang])+'</button>').join('')+'</div>'+
-    (chosen>=0?'<p role="status">'+(chosen===q.correct?t.correct:t.incorrect)+'</p>':'')+
-    '<button class="small-button" type="button" data-next>'+t.next+icon('arrow')+'</button></div>';
+    (chosen>=0?'<p role="status"><b>'+(chosen===q.correct?t.correct:t.incorrect)+'</b> '+esc(q.why[lang])+'</p>':'')+
+    '<div class="quiz-navigation"><button class="small-button" type="button" data-quiz-prev '+(index===0?'disabled':'')+'>'+(lang?'Sebelumnya':'Previous')+'</button>'+
+    '<button class="small-button" type="button" data-quiz-next '+(chosen<0?'disabled':'')+'>'+(index===questions.length-1?(lang?'Lihat skor':'See score'):t.next)+icon('arrow')+'</button></div></div>';
 }

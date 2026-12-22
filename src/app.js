@@ -4,7 +4,8 @@ import { species } from './data/species.js';
 import { mountGlobe } from './globe.js';
 import { mountSpecimen } from './viewer.js';
 import { home, regionPanel, regionIndex, regionDetail, recordList, sampleChart, speciesIndex, speciesResults, speciesDetail, comparePage, compareItem, heading } from './views.js';
-import { learningPage, quizContent, ecosystemContent } from './learning.js';
+import { learningPage, quizContent, ecosystemContent, progressContent, lessonButton } from './learning.js';
+import { LEARNING_KEY, normalizeProgress, toggleLesson, newQuiz, answerQuiz, moveQuiz } from './learning-state.js';
 import { icon } from './art.js';
 import { insightsPage, insightsDashboard, insightsError } from './insights.js';
 import { specimenGuide } from './specimen-guide.js';
@@ -13,13 +14,14 @@ import { notebookAction, notebookPage, notebookMessage, confirmRemoval } from '.
 import { recordMap } from './record-map.js';
 
 const main=document.querySelector('#main');
-let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=0, chosen=-1;
+let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=newQuiz(), learningProgress=[];
 let recordsRequest=0, samplesPromise, heatPromise, heatStations, heatStation='west-papua', heatMetric='dhw';
 let notebook=emptyNotebook(), notebookStorage=true;
 let recordView=null, landPromise, mapLand=null;
 const speciesIds=new Set(species.map(s=>s.id));
 try { notebook=normalizeNotebook(JSON.parse(localStorage.getItem(NOTEBOOK_KEY)||'null'),speciesIds); }
 catch { notebookStorage=false; }
+try { learningProgress=normalizeProgress(JSON.parse(localStorage.getItem(LEARNING_KEY)||'[]')); } catch {}
 try { lang=localStorage.getItem('neritic-language')==='id'?1:0; } catch {}
 const t=()=>lang?copy.id:copy.en;
 function storeNotebook() {
@@ -84,7 +86,7 @@ function compareUpdate(i) {
 }
 function renderQuiz() {
   const el=document.querySelector('#quiz-content');
-  if (el) el.innerHTML=quizContent(t(),lang,quiz,chosen);
+  if (el) el.innerHTML=quizContent(t(),lang,quiz);
 }
 function ecosystem(key) {
   document.querySelector('#ecosystem-content').innerHTML=ecosystemContent(key,t(),lang);
@@ -206,7 +208,7 @@ function renderRoute(focus=false) {
   else if (route==='compare') {
     main.innerHTML=comparePage(tr); compareUpdate(0); compareUpdate(1);
   } else if (route==='learn') {
-    quiz=0; chosen=-1; main.innerHTML=learningPage(tr,lang); renderQuiz(); ecosystem('reef');
+    quiz=newQuiz(); main.innerHTML=learningPage(tr,lang,learningProgress); renderQuiz(); ecosystem('reef');
   } else if (route==='insights') {
     main.innerHTML=insightsPage(tr,lang); loadInsights();
   } else if (route==='notebook') {
@@ -269,8 +271,22 @@ document.addEventListener('click',e=>{
     const r=regions.find(x=>x.id===b.dataset.refresh); if (r) refreshRecords(r,b);
   }
   if (b.dataset.ecosystem) ecosystem(b.dataset.ecosystem);
-  if (b.dataset.answer!==undefined) { chosen=Number(b.dataset.answer); renderQuiz(); }
-  if (b.hasAttribute('data-next')) { quiz=(quiz+1)%3; chosen=-1; renderQuiz(); }
+  if (b.dataset.lesson) {
+    const id=b.dataset.lesson;
+    learningProgress=toggleLesson(learningProgress,id);
+    try { localStorage.setItem(LEARNING_KEY,JSON.stringify(learningProgress)); } catch {}
+    document.querySelector('#lesson-progress').innerHTML=progressContent(learningProgress,lang);
+    b.parentElement.innerHTML=lessonButton(id,learningProgress.includes(id),lang);
+    document.querySelector('[data-lesson="'+id+'"]')?.focus();
+  }
+  if (b.dataset.answer!==undefined) {
+    quiz=answerQuiz(quiz,Number(b.dataset.answer)); renderQuiz();
+    document.querySelector('[data-answer="'+b.dataset.answer+'"]')?.focus();
+  }
+  if (b.hasAttribute('data-quiz-next')||b.hasAttribute('data-quiz-prev')||b.hasAttribute('data-quiz-restart')) {
+    quiz=b.hasAttribute('data-quiz-restart')?newQuiz():moveQuiz(quiz,b.hasAttribute('data-quiz-prev')?-1:1);
+    renderQuiz(); document.querySelector('#quiz-content button:not(:disabled)')?.focus();
+  }
 });
 document.addEventListener('input',e=>{ if (e.target.id==='species-search') results(); });
 document.addEventListener('submit',e=>{
