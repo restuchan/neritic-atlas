@@ -33,7 +33,7 @@ export const copy = {
     ecosystems:'Ecosystem explorer', ecosystemIntro:'Select a habitat to explore its ecological connections.',
     reef:'Coral reef', mangrove:'Mangrove', seagrass:'Seagrass meadow', sampleYears:'Sample by year',
     habitatFilter:'Filter by habitat', allHabitats:'All habitats', related:'Shared habitats',
-    relatedNote:'Explore other species associated with similar broad habitats.'
+    relatedNote:'Explore other species associated with similar broad habitats.', locate:'Locate on map'
   },
   id: {
     explore:'Jelajah Laut', species:'Spesies', regions:'Wilayah', learn:'Belajar', insights:'Data Laut', notebook:'Catatan',
@@ -69,6 +69,6 @@ export const copy = {
     ecosystems:'Jelajah ekosistem', ecosystemIntro:'Pilih habitat untuk melihat hubungan ekologinya.',
     reef:'Terumbu karang', mangrove:'Mangrove', seagrass:'Padang lamun', sampleYears:'Sampel per tahun',
     habitatFilter:'Saring berdasarkan habitat', allHabitats:'Semua habitat', related:'Habitat serupa',
-    relatedNote:'Jelajahi spesies lain yang berkaitan dengan jenis habitat serupa.'
+    relatedNote:'Jelajahi spesies lain yang berkaitan dengan jenis habitat serupa.', locate:'Lihat di peta'
   }
 };

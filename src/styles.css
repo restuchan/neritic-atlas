@@ -140,6 +140,20 @@ h1 { font:400 clamp(49px,5.5vw,88px)/.98 var(--serif); letter-spacing:-.065em; m
 .record-row span,.record-right a { color:var(--muted); font-size:13px; margin-top:4px; }
 .record-right { display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
 .record-right a { color:var(--aqua); text-decoration:underline; text-underline-offset:3px; }
+.record-row.is-active { border-left:2px solid var(--aqua); padding-left:10px; }
+.locate-record { background:transparent; border:1px solid var(--line); color:var(--aqua); border-radius:3px; padding:5px 8px; font-size:12px; }
+.locate-record[aria-pressed="true"] { background:#275047; }
+.record-map-panel { margin:18px 0; padding:16px; border:1px solid var(--line); border-radius:4px; }
+.record-map-panel h3 { margin:0; font:400 24px var(--serif); }
+.record-map-canvas { position:relative; margin:12px 0; max-width:800px; }
+.record-map-canvas svg { width:100%; height:auto; }
+.record-water { fill:#1b4147; }
+.record-land { fill:#52745d; stroke:#78967b; stroke-width:.8; }
+.record-grid-line { fill:none; stroke:#729a8c; stroke-width:.7; stroke-dasharray:3 4; }
+.record-grid text { fill:var(--muted); font:11px var(--mono); }
+.record-point { position:absolute; transform:translate(-50%,-50%); width:19px; height:19px; border:2px solid #e4f1da; border-radius:50%; background:#438d79; color:white; padding:0; font:700 10px var(--mono); }
+.record-point.active { background:#c38949; z-index:2; }
+.record-point:focus-visible { z-index:3; }
 .sample-chart { border:1px solid var(--line); padding:15px; margin:18px 0; border-radius:4px; }
 .chart-bars { display:flex; gap:12px; align-items:end; min-height:88px; }
 .chart-item { display:flex; flex-direction:column; align-items:center; gap:3px; font:11px var(--mono); color:var(--muted); }

@@ -58,11 +58,12 @@ export function regionDetail(r,t,lang) {
     '<button class="small-button" data-refresh="'+r.id+'" type="button">'+t.refresh+'</button></div>'+
     '<p class="subtle">'+t.sampleNote+'</p><div id="records" aria-live="polite">'+t.loading+'</div></section></section>';
 }
-export function recordList(records,t,mode,date) {
+export function recordList(records,t,mode,date,active=0) {
   if (!records.length) return '<p class="subtle">'+t.noRecords+'</p>';
-  return '<div class="record-meta">'+esc(mode)+' · '+esc(date)+'</div><div class="record-list">'+records.map(r=>
-    '<article class="record-row"><div><strong><i>'+esc(r.name)+'</i></strong><span>'+t.date+' · '+esc(r.date?String(r.date).slice(0,10):t.unknown)+'</span></div>'+
+  return '<div class="record-meta">'+esc(mode)+' · '+esc(date)+'</div><div class="record-list">'+records.map((r,i)=>
+    '<article class="record-row '+(i===active?'is-active':'')+'"><div><strong><i>'+esc(r.name)+'</i></strong><span>'+t.date+' · '+esc(r.date?String(r.date).slice(0,10):t.unknown)+'</span></div>'+
     '<div class="record-right"><span>'+t.coordinate+' · '+esc(r.lat)+', '+esc(r.lon)+'</span>'+
+    '<button class="locate-record" type="button" data-record-select="'+i+'" aria-pressed="'+(i===active)+'">'+t.locate+'</button>'+
     '<a href="https://obis.org/dataset/'+encodeURIComponent(r.datasetId)+'" target="_blank" rel="noreferrer">'+esc(r.dataset||t.dataset)+' ↗</a>'+
     '<a href="https://api.obis.org/v3/occurrence/'+encodeURIComponent(r.id)+'" target="_blank" rel="noreferrer">'+t.record+' ↗</a>'+
     (r.license && /^https?:\/\/creativecommons\.org\//.test(r.license)?'<a href="'+esc(r.license)+'" target="_blank" rel="noreferrer">CC ↗</a>':'')+'</div></article>'

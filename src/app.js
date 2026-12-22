@@ -10,11 +10,13 @@ import { insightsPage, insightsDashboard, insightsError } from './insights.js';
 import { specimenGuide } from './specimen-guide.js';
 import { NOTEBOOK_KEY, emptyNotebook, normalizeNotebook, updateEntry, removeEntry, notebookMarkdown } from './notebook-state.js';
 import { notebookAction, notebookPage, notebookMessage, confirmRemoval } from './notebook.js';
+import { recordMap } from './record-map.js';
 
 const main=document.querySelector('#main');
 let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=0, chosen=-1;
 let recordsRequest=0, samplesPromise, heatPromise, heatStations, heatStation='west-papua', heatMetric='dhw';
 let notebook=emptyNotebook(), notebookStorage=true;
+let recordView=null, landPromise, mapLand=null;
 const speciesIds=new Set(species.map(s=>s.id));
 try { notebook=normalizeNotebook(JSON.parse(localStorage.getItem(NOTEBOOK_KEY)||'null'),speciesIds); }
 catch { notebookStorage=false; }
@@ -111,8 +113,24 @@ function renderInsights() {
   if (el && heatStations?.length) el.innerHTML=insightsDashboard(heatStations,lang,heatStation,heatMetric);
 }
 function showRecords(records,mode,date) {
+  const region=regions.find(r=>r.id===getRoute().pathname.split('/')[2]);
+  if (!region) return;
+  const view={records,region,mode,date,active:0};
+  recordView=view; renderRecords();
+  if (!mapLand && records.length) {
+    if (!landPromise) landPromise=fetch('/data/land.geojson').then(r=>{
+      if (!r.ok) throw new Error('Map unavailable'); return r.json();
+    }).catch(()=>null);
+    landPromise.then(land=>{
+      if (land && recordView===view) { mapLand=land; renderRecords(); }
+    });
+  }
+}
+function renderRecords() {
   const el=document.querySelector('#records');
-  if (el) el.innerHTML=sampleChart(records,t())+recordList(records,t(),mode,date);
+  if (!el || !recordView) return;
+  const {records,region,mode,date,active}=recordView;
+  el.innerHTML=recordMap(records,region,mapLand,lang,active)+sampleChart(records,t())+recordList(records,t(),mode,date,active);
 }
 async function loadRegionRecords(r) {
   const ticket=++recordsRequest;
@@ -159,7 +177,7 @@ async function refreshRecords(r,button) {
   }
 }
 function renderRoute(focus=false) {
-  globe?.destroy(); viewer?.destroy(); globe=null; viewer=null; recordsRequest++;
+  globe?.destroy(); viewer?.destroy(); globe=null; viewer=null; recordView=null; recordsRequest++;
   const url=getRoute(), parts=url.pathname.split('/').filter(Boolean), route=parts[0]||'explore';
   const tr=t();
   updateShell(route);
@@ -230,6 +248,11 @@ document.addEventListener('click',e=>{
     }
   }
   if (b.hasAttribute('data-export-notebook')) exportNotebook();
+  if ((b.dataset.recordPoint!==undefined||b.dataset.recordSelect!==undefined) && recordView) {
+    const attr=b.dataset.recordPoint!==undefined?'data-record-point':'data-record-select';
+    recordView.active=Number(b.dataset.recordPoint??b.dataset.recordSelect);
+    renderRecords(); document.querySelector('['+attr+'="'+recordView.active+'"]')?.focus();
+  }
   if (b.dataset.guide!==undefined) {
     const s=species.find(x=>x.id===getRoute().pathname.split('/')[2]);
     const box=document.querySelector('#specimen-guide'), index=Number(b.dataset.guide);
