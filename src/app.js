@@ -12,10 +12,12 @@ import { specimenGuide } from './specimen-guide.js';
 import { NOTEBOOK_KEY, emptyNotebook, normalizeNotebook, updateEntry, removeEntry, notebookMarkdown } from './notebook-state.js';
 import { notebookAction, notebookPage, notebookMessage, confirmRemoval } from './notebook.js';
 import { recordMap } from './record-map.js';
+import { selectSeries, seriesCsv } from './series.js';
 
 const main=document.querySelector('#main');
 let lang=0, globe=null, viewer=null, selected=regions[0], group='all', quiz=newQuiz(), learningProgress=[];
 let recordsRequest=0, samplesPromise, heatPromise, heatStations, heatStation='west-papua', heatMetric='dhw';
+let heatCompare='', heatPeriod=24;
 let notebook=emptyNotebook(), notebookStorage=true;
 let recordView=null, landPromise, mapLand=null;
 const speciesIds=new Set(species.map(s=>s.id));
@@ -40,6 +42,14 @@ function exportNotebook() {
   const blob=new Blob([notebookMarkdown(notebook,species,lang)],{type:'text/markdown;charset=utf-8'});
   const url=URL.createObjectURL(blob), link=document.createElement('a');
   link.href=url; link.download='neritic-field-notebook.md'; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportSeries() {
+  if (!heatStations?.length) return;
+  const data=selectSeries(heatStations,heatStation,heatCompare,heatMetric,heatPeriod);
+  const blob=new Blob([seriesCsv(data,heatMetric)],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob), link=document.createElement('a');
+  link.href=url; link.download='neritic-noaa-'+heatMetric+'.csv'; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function getRoute() {
@@ -112,7 +122,7 @@ async function loadInsights() {
 }
 function renderInsights() {
   const el=document.querySelector('#heat-dashboard');
-  if (el && heatStations?.length) el.innerHTML=insightsDashboard(heatStations,lang,heatStation,heatMetric);
+  if (el && heatStations?.length) el.innerHTML=insightsDashboard(heatStations,lang,heatStation,heatMetric,heatCompare,heatPeriod);
 }
 function showRecords(records,mode,date) {
   const region=regions.find(r=>r.id===getRoute().pathname.split('/')[2]);
@@ -250,6 +260,7 @@ document.addEventListener('click',e=>{
     }
   }
   if (b.hasAttribute('data-export-notebook')) exportNotebook();
+  if (b.hasAttribute('data-export-series')) exportSeries();
   if ((b.dataset.recordPoint!==undefined||b.dataset.recordSelect!==undefined) && recordView) {
     const attr=b.dataset.recordPoint!==undefined?'data-record-point':'data-record-select';
     recordView.active=Number(b.dataset.recordPoint??b.dataset.recordSelect);
@@ -299,9 +310,12 @@ document.addEventListener('submit',e=>{
 document.addEventListener('change',e=>{
   if (e.target.id==='habitat-filter') results();
   if (e.target.dataset.compare!==undefined) compareUpdate(Number(e.target.dataset.compare));
-  if (e.target.id==='heat-station'||e.target.id==='heat-metric') {
+  if (['heat-station','heat-metric','heat-compare','heat-period'].includes(e.target.id)) {
     const id=e.target.id;
-    if (id==='heat-station') heatStation=e.target.value; else heatMetric=e.target.value;
+    if (id==='heat-station') { heatStation=e.target.value; if (heatCompare===heatStation) heatCompare=''; }
+    if (id==='heat-metric') heatMetric=e.target.value;
+    if (id==='heat-compare') heatCompare=e.target.value;
+    if (id==='heat-period') heatPeriod=Number(e.target.value);
     renderInsights(); document.getElementById(id)?.focus();
   }
 });

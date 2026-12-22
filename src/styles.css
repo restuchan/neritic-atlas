@@ -230,6 +230,12 @@ h1 { font:400 clamp(49px,5.5vw,88px)/.98 var(--serif); letter-spacing:-.065em; m
 .heat-grid { stroke:#b9c4b6; stroke-width:1; stroke-dasharray:3 4; }
 .heat-line { fill:none; stroke:#237467; stroke-width:2.5; stroke-linejoin:round; }
 .heat-point { fill:#237467; stroke:var(--paper); stroke-width:1.5; }
+.heat-series.series-1 .heat-line { stroke:#a56825; }
+.heat-series.series-1 .heat-point { fill:#a56825; }
+.heat-legend { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 10px; font:12px var(--mono); }
+.heat-legend span::before { content:""; display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:50%; background:#237467; }
+.heat-legend .legend-1::before { background:#a56825; }
+.export-series { margin-top:16px; }
 .heat-panel figcaption { color:#49675e; font-size:13px; line-height:1.5; }
 .heat-table { margin-top:20px; }
 .heat-table summary { cursor:pointer; font:700 13px var(--mono); }
